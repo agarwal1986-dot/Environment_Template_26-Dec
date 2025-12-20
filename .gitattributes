@@ -1,0 +1,62 @@
+# file to control auto endings during git add
+
+# ============================
+# Line Ending Normalization
+# ============================
+
+# Default: normalize all text files to LF in repo
+* text=auto eol=lf
+
+# ============================
+# Windows-specific scripts
+# ============================
+
+# PowerShell scripts should use CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# ============================
+# Unix/Linux scripts
+# ============================
+
+# Shell scripts must use LF (important for Docker/Linux containers)
+*.sh text eol=lf
+
+# ============================
+# Config & Code Files
+# ============================
+
+# Python, YAML, JSON, TOML, INI, etc. → LF
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+
+# Makefiles → LF
+Makefile text eol=lf
+
+# ============================
+# Documentation
+# ============================
+
+# Markdown, text, reStructuredText → LF
+*.md text eol=lf
+*.txt text eol=lf
+*.rst text eol=lf
+
+# ============================
+# Binary Files (no conversion)
+# ============================
+
+# PDFs, images, archives → keep as-is
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.tar binary
+*.gz binary
