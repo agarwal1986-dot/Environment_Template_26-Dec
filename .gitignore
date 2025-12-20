@@ -1,0 +1,32 @@
+# 🔒 Secrets storning passwords
+# Creat folder secrets under roots with files api_db_password.txt, postgres_password.txt and init.py
+
+secrets/
+
+# 🐍 Virtual environments & env files
+.venv/
+.env
+
+# 🐍 Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 💻 Editor configs
+# .vscode/
+
+# 🗂 OS junk
+.DS_Store
+Thumbs.db
+
+# 📝 Logs
+*.log
+
+# 📦 Build artifacts
+dist/
+build/
+
+# 📂 Embedded repos
+pytradingapi-typeA/
+pytradingapi-typeB/

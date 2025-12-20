@@ -1,0 +1,75 @@
+[tool.poetry]
+name = "trading-platform"
+version = "0.1.0"
+description = "Desktop trading platform: Qt6 GUI + FastAPI, m.Stock Type-A/Type-B, Postgres 17, Qdrant + FAISS, no LangChain."
+authors = ["Prateek Agarwal <agarwal1986@gmail.com>"]
+readme = "README.md"
+
+# recommended for application projects (not publishing a library)
+# pacage-mode = false
+packages = [{ include = "backend" }]
+
+# Require the export plugin (documented project requirement)
+[tool.poetry.requires-plugins]
+poetry-plugin-export = ">=1.8"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+requests = ">=2.32.5,<3"
+python-dotenv = "1.2.1"
+pydantic = "2.9.2"
+cryptography = "43.0.3"
+PyYAML = "6.0.2"
+
+# m.Stock SDKs from Git (added via `poetry add`):
+mstock-tradingapi-a = {git = "https://github.com/MiraeAsset-mStock/pytradingapi-typeA.git", rev = "main"}
+mstock-tradingapi-b = {git = "https://github.com/MiraeAsset-mStock/pytradingapi-typeB.git", rev = "main"}
+
+[tool.poetry.group.api.dependencies]
+fastapi = "0.115.0"
+uvicorn = {version = "0.32.0", extras = ["standard"]}
+httpx = "0.27.2"
+
+[tool.poetry.group.db.dependencies]
+psycopg = {version = "3.2.3", extras = ["binary"]}
+SQLAlchemy = "2.0.45"
+alembic = "1.14.0"
+
+[tool.poetry.group.vector.dependencies]
+qdrant-client = "1.11.3"
+faiss-cpu = "1.9.0"
+
+[tool.poetry.group.ml.dependencies]
+pandas = "2.3.3"
+scipy = "1.16.3"
+joblib = "1.5.2"
+protobuf = "4.25.3"
+numpy = "1.26.4"
+scikit-learn = "1.8.0"
+transformers = "4.46.3"
+sentence-transformers = "3.0.1"
+safetensors = "0.7.0"
+tokenizers = "0.20.3"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "8.3.5"
+black = "24.10.0"
+ruff = "0.6.9"
+loguru = "0.7.2"
+mypy = "1.11.2"
+responses = "0.25.7"
+rich = "13.9.4"
+coloredlogs = "15.0.1"
+typer = "0.20.0"
+click = "8.3.1"
+opentelemetry-api = "1.27.0"
+opentelemetry-sdk = "1.27.0"
+opentelemetry-exporter-otlp-proto-grpc = "1.27.0"
+posthog = "7.0.1"
+
+[tool.poetry.extras]
+extras-streamlit = ["streamlit"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

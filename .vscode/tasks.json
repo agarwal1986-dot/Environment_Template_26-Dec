@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Format (Ruff)",
+      "type": "shell",
+      "command": "ruff format . && ruff check . --fix"
+    },
+    {
+      "label": "Type-check (MyPy)",
+      "type": "shell",
+      "command": "mypy backend"
+    },
+    {
+      "label": "Tests (PyTest)",
+      "type": "shell",
+      "command": "pytest"
+    },
+    {
+      "label": "Export requirements (Poetry)",
+      "type": "shell",
+      "command": "pwsh ./scripts/export_requirements_for_docker.ps1"
+    },
+    {
+      "label": "Docker: Build",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env build"
+    },
+    {
+      "label": "Compose: Up",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env up -d"
+    },
+    {
+      "label": "Compose: Down",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env down"
+    },
+    {
+      "label": "Compose: Ps",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env ps"
+    }
+  ]
+}

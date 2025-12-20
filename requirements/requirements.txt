@@ -1,0 +1,136 @@
+###############################################################################
+# FINAL REQUIREMENTS FOR THE TRADING PLATFORM
+# ---------------------------------------------------------------------------
+# Single-file dependency list for:
+# - Qt6 Desktop App Backend (Python)
+# - FastAPI API Server
+# - m.Stock Type-A (REST) + Type-B (WebSocket Binary)
+# - PostgreSQL 17
+# - Qdrant + FAISS Vector Engine
+# - Agentic AI (NO LangChain)
+# - ML / LLM embeddings
+# - Testing + Observability + Logging
+###############################################################################
+
+
+############################
+# 1. CORE DEPENDENCIES
+############################
+
+requests>=2.32.5,<3              # HTTP client (REST calls, token ops)
+python-dotenv==1.2.1             # Load .env secrets
+pydantic==2.9.2                  # Data validation / model parsing
+cryptography==43.0.3             # Signing, key-based encryption, secure ops
+PyYAML==6.0.2                    # YAML config parsing
+
+
+############################
+# 2. API SERVER (FastAPI)
+############################
+
+fastapi==0.115.0                 # Main backend API service
+uvicorn[standard]==0.32.0        # ASGI server for FastAPI
+httpx==0.27.2                    # Async HTTP client (Type-A REST)
+
+
+############################
+# 3. DATABASE LAYER (PostgreSQL 17)
+############################
+
+psycopg[binary]==3.2.3           # PostgreSQL driver (binary optimized)
+SQLAlchemy==2.0.45               # ORM + query builder
+alembic==1.14.0                  # Database migrations
+
+
+############################
+# 4. VECTOR DATABASE + SEARCH
+############################
+
+qdrant-client==1.11.3            # Persistent vector DB (historical context)
+faiss-cpu==1.9.0                 # In-memory fast ANN (intraday HOT tier)
+
+
+############################
+# 5. DATA / ML STACK (Windows Friendly)
+############################
+
+pandas==2.3.3                    # Tabular data handling
+scipy==1.16.3                    # Stats + scientific utils
+joblib==1.5.2                    # Model persistence
+protobuf==4.25.3                 # Needed by transformers ecosystem
+numpy==1.26.4                    # Numerical ops
+scikit-learn==1.8.0              # ML classical models / scaling
+
+# Embeddings + LLM tooling (NO LangChain)
+transformers==4.46.3             # Embedding models / tokenizers
+sentence-transformers==3.0.1     # High-quality embeddings
+safetensors==0.7.0               # Safe model serialization
+tokenizers==0.20.3               # Fast tokenizer backend
+
+
+############################
+# 6. DEVELOPMENT + TESTING
+############################
+
+pytest==8.3.5                    # Test framework
+black==24.10.0                   # Code formatting
+ruff==0.6.9                      # Linting + formatting
+loguru==0.7.2                    # Advanced logging
+mypy==1.11.2                     # Static type checker
+responses==0.25.7                # Mock HTTP requests
+
+
+############################
+# 7. CLI / LOGGING UTILITIES
+############################
+
+typer==0.20.0                    # CLI tool for admin/util scripts
+click==8.3.1                     # Dependency for typer
+rich==13.9.4                     # Beautiful console output
+coloredlogs==15.0.1              # Log coloring & formatting
+
+
+############################
+# 8. OBSERVABILITY (Optional but Useful)
+############################
+
+opentelemetry-api==1.27.0        # Traces/metrics API
+opentelemetry-sdk==1.27.0        # Core SDK
+opentelemetry-exporter-otlp-proto-grpc==1.27.0   # Send telemetry
+posthog==7.0.1                   # Product analytics (optional)
+
+
+############################
+# 9. OPTIONAL GUI (Streamlit – Optional)
+############################
+
+streamlit==1.40.0                # Use only for experimental dashboards
+
+
+############################
+# 10. HEAVY AI MODELS (Optional)
+############################
+
+# torch==2.9.1                   # Uncomment only if needed
+# tensorflow==2.15.1             # Uncomment only if needed
+# tensorflow-intel==2.15.1       # Uncomment only if needed
+
+
+############################
+# 11. BROKER SDKs (Explicit Git Sources)
+############################
+# OPTION A — Install from GitHub official repos (recommended)
+# Uncomment when ready:
+#
+# mStock-TradingApi-A @ git+https://github.com/MiraeAsset-mStock/pytradingapi-typeA.git@main
+# mStock-TradingApi-B @ git+https://github.com/MiraeAsset-mStock/pytradingapi-typeB.git@main
+####Run Below Manuallu###
+# poetry add "mStock-TradingApi-A@ git+https://github.com/MiraeAsset-mStock/pytradingapi-typeA.git@main"
+# poetry add "mStock-TradingApi-B@ git+https://github.com/MiraeAsset-mStock/pytradingapi-typeB.git@main"
+# OPTION B — Local editable install (preferred for dev):
+# pip install -e ./pytradingapi-typeA
+# pip install -e ./pytradingapi-typeB
+#
+# IMPORTANT: DO NOT LEAVE THE SDK NAMES UNQUALIFIED — THEY ARE NOT ON PyPI.
+# Always install via Git URL or editable local path as shown above.
+``

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.git/
+node_modules/
+.DS_Store
+.env
+.env.*
+build/
+build_requirements/*.whl

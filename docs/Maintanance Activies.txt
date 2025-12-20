@@ -1,0 +1,15 @@
+DB Password Change
+PROSgert PASSWORD Change
+
+Encription key Generation
+Encruiption key rotation
+
+Docker updates
+
+Vector DB updates (HOT/WARM/COLD)
+
+&nbps;/NBPS or WS removal script may be once evry new build or release or EOD before closing or commiting to git
+
+DB scema defination udpates
+
+create driver script (sample in dcos currently for one click set up )

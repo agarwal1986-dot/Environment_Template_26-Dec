@@ -1,0 +1,16 @@
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E","F","I","B","UP","SIM","N","Q","C4","ANN"]
+ignore = ["E501"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+docstring-code-line-length = 120
+
+[isort]
+known-first-party = ["backend"]
+combine-as-imports = true

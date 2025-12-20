@@ -1,0 +1,82 @@
+1. Install git (
+	a. Choose add to path
+	b. Use bundled optionSSH
+	c. Checkout as-is, commit unix style
+	d. enable Credential manager
+2.verify git --version
+3. Install git hub Desktop and creat a repo.
+
+4. Install Python 3.11
+		Add Python to path
+		Install for alll users
+5.  python --version
+	python -m pip install --upgrade pip
+	python -m pip install pipx
+	python -m pipx --version
+	python -m pipx ensurepath
+	python -m pipx install poetry
+	Optional:
+	python -m pipx install pip-tools
+	python -m pipx install tox
+	python -m pipx install black
+	python -m pipx install flake8
+	python -m pipx install mypy
+	python -m pipx install httpie
+	python -m pipx install cookiecutter
+
+6. Install VS Code
+		Install below Extensions
+				Python
+				C/C++
+				CMake Tools
+				Github Copilot
+				Docker
+				YAML
+		Login with Github copilot
+
+7. Install Docker Desktop (AMD version) (agarwal1986/@Pyrodex001)
+		During Install
+			Enable WLS 2 backend
+			Allow required hyper-V Components (on windows you can skip)
+			Install WIndows wrapper for linex which will install ubunto
+			Restart PC
+			wsl --set-default-version 2
+			wsl --list --verbose  (- You should see your Linux distro with Version = 2.)
+			docker info
+			docker compose version
+
+8. Downlaod and Install QT for open sources( QT.io/download-open-source)   (agarwal1986@gmail.com/@Pyrodex001)
+		using QT6 undr LGPL v3 allowe dfor desktop
+		Check the exact path and versionand udpate below if needed.
+		$env:QTDIR = "C:\Qt\6.10.1\mingw_64"
+		echo $env:QTDIR
+		$env:Path += ";C:\Qt\6.10.1\mingw_64"
+		echo $env:Path
+		$env:Path += ";C:\Qt\6.10.1\mingw_64\bin"
+		qmake --version
+
+9. installl cmake latest from its site.
+
+10. install ninja
+			python -m pip install ninja
+
+
+			cmake --version (in powershell)
+			ninja --version (in powershell)
+
+			C:\Users\agarw\AppData\Local\Programs\Python\Python311\Scripts (enter in env variabls)
+11. go to vs code and
+			git init
+
+12. Create Virtual env
+	python -m venv .venv
+	python -m venv .venv
+
+
+14. to rebuild Docker
+
+		.\scripts\export_requirements_for_docker.ps1
+		docker down
+		docker version
+		docker compose -f docker/docker-compose.yml --env-file .env build
+		docker compose -f docker/docker-compose.yml --env-file .env up -d

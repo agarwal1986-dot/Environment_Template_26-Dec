@@ -1,0 +1,37 @@
+{
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.eol": "\n",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
+  "python.analysis.typeCheckingMode": "basic",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "always",
+    "source.organizeImports": "always"
+  },
+  "ruff.enable": true,
+  "ruff.fixOnSave": true,
+  "ruff.organizeImports": true,
+  "ruff.path": [
+    "ruff"
+  ],
+  "python.formatting.provider": "none",
+  "yaml.format.enable": true,
+  "docker.languageserver.formatter": "prettier",
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.env.windows": {
+    "PYTHONPATH": "${workspaceFolder}"
+  },
+  "docker.composeFilePaths": [
+    "docker/docker-compose.yml"
+  ],
+  "docker.dockerFilePaths": [
+    "docker/Dockerfile"
+  ]
+  "workbench.editor.closeOnFileDelete": true,
+  "explorer.confirmDelete": false
+}

@@ -1,0 +1,10 @@
+
+version: "3.9"
+
+services:
+  api:
+    image: trading-platform:latest
+    container_name: api-dev
+    volumes:
+      - .:/app
+    command: ["python", "-m", "uvicorn", "backend.api.app:app", "--host", "0.0.0.0", "--port", "8585", "--reload"]
