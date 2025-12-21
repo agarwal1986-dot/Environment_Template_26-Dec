@@ -10,7 +10,7 @@
 #
 # WHAT IT CONTAINS:
 #   - Project metadata (name, version, description, authors)
-#   - Python version requirement (^3.11)
+#   - Python version requirement (>=3.11,<3.15)
 #   - Core dependencies (base requirements)
 #   - Dependency groups:
 #     * api: FastAPI, uvicorn, httpx (API framework and HTTP client)
@@ -67,7 +67,7 @@ packages = [{ include = "backend" }]
 poetry-plugin-export = ">=1.8"
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = ">=3.11,<3.15"
 requests = ">=2.32.5,<3"
 python-dotenv = "1.2.1"
 pydantic = "2.9.2"
@@ -97,7 +97,8 @@ pandas = "2.3.3"
 scipy = "1.16.3"
 joblib = "1.5.2"
 protobuf = "4.25.3"
-numpy = "1.26.4"
+torch = "2.9.1"
+numpy = "2.0.0"
 scikit-learn = "1.8.0"
 transformers = "4.46.3"
 sentence-transformers = "3.0.1"

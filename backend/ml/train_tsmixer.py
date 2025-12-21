@@ -1,11 +1,56 @@
+# ============================================================================
+# train_tsmixer.py
+# Agentic mStock Trading Platform - TSMixer Time Series Model Training Script
+# ============================================================================
+# PURPOSE:
+#   This script trains a TSMixer (Time Series Mixer) model for time series
+#   forecasting. TSMixer is used for predicting future price movements
+#   based on historical time series data.
+#
+# WHAT IT DOES:
+#   1. Creates synthetic time series data (or loads from CSV if provided)
+#   2. Initializes TSMixer model with specified architecture
+#   3. Trains the model using MSE loss and Adam optimizer
+#   4. Saves trained model state to models/tsmixer.pt
+#
+# USAGE:
+#   From project root with venv activated:
+#     python -m backend.ml.train_tsmixer --epochs 5 --out models/tsmixer.pt
+#
+#   With custom parameters:
+#     python -m backend.ml.train_tsmixer --length 64 --channels 32 --horizon 20 --epochs 10
+#
+# ARGUMENTS:
+#   --length: Time series sequence length (default: 32)
+#   --channels: Number of features/channels (default: 16)
+#   --hidden: Hidden layer size (default: 128)
+#   --horizon: Forecast horizon - how many steps ahead to predict (default: 10)
+#   --blocks: Number of TSMixer blocks (default: 2)
+#   --epochs: Number of training epochs (default: 5)
+#   --out: Output path for saved model (default: models/tsmixer.pt)
+#
+# OUTPUT:
+#   Creates models/tsmixer.pt file containing trained model state dict
+#
+# REQUIREMENTS:
+#   - PyTorch installed
+#   - NumPy installed
+#   - Virtual environment activated or use Poetry
+#
+# NOTE:
+#   Currently uses synthetic data for training. Replace with real time series
+#   data for actual model training.
+# ============================================================================
 
-import os
 import argparse
+import os
+
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.utils.data import TensorDataset, DataLoader
-from .tsmixer import TSMixer
+from torch.utils.data import DataLoader, TensorDataset
+
+from backend.ml.tsmixer import TSMixer
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -30,7 +75,9 @@ if __name__ == "__main__":
     ds = TensorDataset(X_t, y_t)
     dl = DataLoader(ds, batch_size=64, shuffle=True)
 
-    model = TSMixer(length=args.length, channels=args.channels, hidden=args.hidden, horizon=args.horizon, blocks=args.blocks)
+    model = TSMixer(
+        length=args.length, channels=args.channels, hidden=args.hidden, horizon=args.horizon, blocks=args.blocks
+    )
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.MSELoss()
 

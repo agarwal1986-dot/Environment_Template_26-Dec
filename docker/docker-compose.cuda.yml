@@ -1,0 +1,74 @@
+# ============================================================================
+# Docker Compose Configuration - CUDA/GPU Version
+# Agentic mStock Trading Platform - Production Service Orchestration with GPU Support
+# ============================================================================
+# PURPOSE:
+#   This is an example docker-compose file for CUDA/GPU support.
+#   Copy this configuration to docker-compose.yml or use as override.
+#
+# REQUIREMENTS:
+#   - NVIDIA GPU with CUDA support
+#   - nvidia-docker2 installed
+#   - Docker with GPU runtime support
+#
+# USAGE:
+#   Option 1: Replace docker-compose.yml with this file
+#   Option 2: Use as override: docker compose -f docker-compose.yml -f docker-compose.cuda.yml up
+#   Option 3: Modify docker-compose.yml to set INSTALL_TORCH: "cuda12.1"
+# ============================================================================
+
+name: agentic-mstock-stack
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        INSTALL_TORCH: "cuda12.1"  # Options: "cuda12.1", "cuda11.8", or "cuda"
+    image: trading-platform:latest
+    container_name: api
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    env_file:
+      - ../.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: ${POSTGRES_PORT}
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD_FILE: /run/secrets/api_db_password
+      QDRANT_URL: http://qdrant:6333
+      API_PORT: ${API_PORT}
+      LOG_LEVEL: info
+      SCORER_MODEL_PATH: /app/models/scorer.pt
+      PYTHONPATH: /app
+      # CUDA environment variables
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    ports:
+      - "${API_PORT}:8585"
+    volumes:
+      - ../models/scorer.pt:/app/models/scorer.pt:ro
+    secrets:
+      - api_db_password
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:8585/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Other services (postgres, qdrant, pgadmin) remain the same as docker-compose.yml
+  # Copy them from docker-compose.yml if needed
+

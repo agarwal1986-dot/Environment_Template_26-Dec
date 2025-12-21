@@ -52,9 +52,17 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       args:
-        INSTALL_TORCH: "1"
+        INSTALL_TORCH: "1"  # Options: "0" (skip), "1" (CPU - TEMP: GPU not configured), "cuda12.1" (CUDA 12.1), "cuda11.8" (CUDA 11.8)
     image: trading-platform:latest
     container_name: api
+    # GPU support disabled - enable when WSL2 GPU passthrough is configured
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
     depends_on:
       postgres:
         condition: service_healthy
@@ -74,6 +82,9 @@ services:
       LOG_LEVEL: info
       SCORER_MODEL_PATH: /app/models/scorer.pt
       PYTHONPATH: /app
+      # CUDA environment variables (disabled - enable when GPU is configured)
+      # NVIDIA_VISIBLE_DEVICES: all
+      # NVIDIA_DRIVER_CAPABILITIES: compute,utility
     ports:
       - "${API_PORT}:8585"
     volumes:

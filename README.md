@@ -1424,7 +1424,7 @@ Agentic_MSTOCK_QT6/
 │       ├── __init__.py
 │       ├── torch_mlp.py              # MLP scorer model definition
 │       ├── train_torch_mlp.py        # Training script for MLP
-│       ├── eval_torch_mlp.py         # Evaluation script
+│       ├── eval_tsmixer_torch_mlp.py # Combined evaluation script (MLP + TSMixer)
 │       ├── tsmixer.py                # Time series mixer model
 │       └── train_tsmixer.py          # TSMixer training script
 │
@@ -1662,7 +1662,7 @@ This script:
 
 **Evaluate the model:**
 ```powershell
-poetry run python backend/ml/eval_torch_mlp.py
+poetry run python backend/ml/eval_tsmixer_torch_mlp.py
 ```
 
 **Model Architecture:**
@@ -1800,20 +1800,26 @@ features = make_80_features(ohlcv_data)
 
 ## 📚 Documentation
 
-### Key Documents
+**📖 Start here:** See `docs/DOCUMENTATION_INDEX.md` for a complete guide to all documentation files.
 
-- **Setup Guide**: `docs/MASTER_SETUP_GUIDE.txt` - Comprehensive Windows installation
-- **Architecture**: `docs/Architecture.docx`, `docs/new final architecture.docx`
-- **Vector DB Design**: `docs/Vector Architecture.docx`
-- **Development Plan**: `docs/Trading Platform Development Plan.docx`
-- **Maintenance**: `docs/Maintanance Activies.txt` - Maintenance checklist
+### Key Markdown Documents
+
+- **📋 Documentation Index**: `docs/DOCUMENTATION_INDEX.md` - Guide to all documentation
+- **🏗️ Architecture**: `docs/Detailed_Solution_Doc_V01.md` - Complete technical architecture
+- **📅 Development Plan**: `docs/Day_By_Day_Development_Plan.md` - Daily development roadmap
+- **⚙️ CUDA Setup**: `docs/CUDA_SETUP.md` - GPU acceleration configuration (CUDA is default)
+- **🔢 Version Alignment**: `docs/VERSION_ALIGNMENT.md` - Dependency version consistency
+
+### Setup & Configuration Guides
+
+- **🪟 Windows Setup**: `docs/MASTER_SETUP_GUIDE.txt` - Comprehensive Windows installation
+- **🔧 Git Reference**: `docs/git_guide.txt` - Complete Git command reference
+- **🔐 Maintenance**: `docs/Maintanance Activies.txt` - Regular maintenance checklist
 
 ### Additional Resources
 
-- **Git Workflow**: `docs/git_guide.txt`
-- **Docker Setup**: `docs/detailed_docker_postgres_setup.pdf`
-- **Environment Setup**: `docs/environment-setup-plan-detailed.pdf`
-- **Design Decisions**: `docs/Lang Chain Exclusion.docx`
+- **📦 Docker Setup**: `docs/detailed_docker_postgres_setup.pdf` (in Archive)
+- **📐 Architecture Docs**: `docs/Archieve/` - Historical architecture documents
 
 ### API Documentation
 

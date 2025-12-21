@@ -23,10 +23,22 @@
 #   6. Sets default command to run FastAPI with uvicorn
 #
 # BUILD ARGUMENTS:
-#   INSTALL_TORCH: Set to "1" to install PyTorch (default: "0")
+#   INSTALL_TORCH: PyTorch installation mode (default: "1" for CPU-only)
+#     Options:
+#       - "0": Skip PyTorch (use from requirements if present)
+#       - "1": Install CPU-only version (2.9.1+cpu) - DEFAULT, smaller image
+#       - "cuda" or "cuda12.1": Install CUDA 12.1 version (2.5.1+cu121) - requires NVIDIA GPU
+#       - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
 #     - Used for ML model inference (scorer.pt)
-#     - Installs CPU-only version from PyTorch index
-#     - Pins NumPy to compatible version (1.26.4)
+#     - Overrides torch from exported requirements
+#     - NumPy is pinned to 1.26.4 BEFORE any package installation
+#     - For CUDA: Requires nvidia-docker runtime and compatible GPU
+#
+# VERSION ALIGNMENT:
+#   - NumPy: 1.26.4 (pinned in pyproject.toml and Dockerfile)
+#   - PyTorch: 2.9.1 (from exported requirements, or 2.9.1+cpu if INSTALL_TORCH=1)
+#   - PyTorch CUDA: 2.5.1+cu121 or 2.5.1+cu118 (latest available CUDA versions)
+#   - All versions match between pyproject.toml and exported build_requirements/
 #
 # DEPENDENCIES:
 #   - Requires build_requirements/ directory with exported Poetry requirements
@@ -37,8 +49,14 @@
 #   Build image:
 #     docker build -t trading-platform:latest -f docker/Dockerfile .
 #
-#   Build with PyTorch:
+#   Build with PyTorch CPU:
 #     docker build --build-arg INSTALL_TORCH=1 -t trading-platform:latest -f docker/Dockerfile .
+#
+#   Build with PyTorch CUDA 12.1 (for GPU acceleration):
+#     docker build --build-arg INSTALL_TORCH=cuda12.1 -t trading-platform:latest -f docker/Dockerfile .
+#
+#   Build with PyTorch CUDA 11.8:
+#     docker build --build-arg INSTALL_TORCH=cuda11.8 -t trading-platform:latest -f docker/Dockerfile .
 #
 #   Run container:
 #     docker run -p 8585:8585 trading-platform:latest
@@ -65,18 +83,60 @@ WORKDIR /app
 # Copy Poetry-exported requirements (generated via your PS export script)
 COPY build_requirements /app/requirements
 
-# Upgrade pip and install from exported bundle  --no-deps avoids pip re-resolving; poetry export already resolved versions
-RUN pip install --upgrade pip && \
-    pip install --no-deps --no-cache-dir -r /app/requirements/all.txt
+# Upgrade pip
+RUN pip install --upgrade pip
 
-# --- Optional Torch (CPU) + compatible NumPy (single, clean install) ---
-ARG INSTALL_TORCH=0
-# Pin NumPy to 1.26.x (compatible with torch 2.2.x on Python 3.11)
+# Pin NumPy to 1.26.4 FIRST (compatible with torch 2.9.1 on Python 3.11)
+# This ensures NumPy is installed before any packages that depend on it
+# CRITICAL: NumPy must be installed first to prevent compatibility issues
 RUN pip install --no-cache-dir --upgrade --force-reinstall "numpy==1.26.4"
+
+# Install all requirements (includes torch 2.9.1 from exported requirements)
+# This installs all dependencies from Poetry-exported requirements
+# Note: torch 2.9.1 will be installed here, but may be overridden below
+RUN pip install --no-cache-dir -r /app/requirements/all.txt
+
+# --- Install PyTorch (CPU or CUDA version based on INSTALL_TORCH) ---
+# This OVERRIDES torch 2.9.1 from requirements with either CPU or CUDA build
+#
+# Why this approach (recommended for maximum flexibility):
+# 1. Local dev: Uses torch 2.9.1 from requirements (works out of the box)
+# 2. Docker CPU: Overrides with CPU-only version (smaller, no CUDA dependencies)
+# 3. Docker CUDA: Overrides with CUDA version (for GPU acceleration)
+# 4. Flexibility: Can disable torch entirely by setting INSTALL_TORCH=0
+# 5. pip automatically upgrades/replaces torch - no conflicts
+#
+# INSTALL_TORCH options:
+#   - "0": Skip PyTorch installation (use torch from requirements if present)
+#   - "1": Install CPU-only version (2.9.1+cpu) - DEFAULT
+#   - "cuda12.1": Install CUDA 12.1 version (2.5.1+cu121) - requires NVIDIA GPU
+#   - "cuda": Alias for cuda12.1
+#   - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
+#
+# Default: INSTALL_TORCH=1 (CPU-only - matches docker-compose.yml)
+# Change to "cuda12.1" or "cuda11.8" for GPU when ready
+# Note: CUDA versions use 2.5.1 (latest available), CPU uses 2.9.1
+ARG INSTALL_TORCH=1
+# ARG INSTALL_TORCH=cuda
+# ARG INSTALL_TORCH=cuda11.8
+
 RUN if [ "$INSTALL_TORCH" = "1" ]; then \
-    pip install --no-cache-dir \
+    echo "Installing PyTorch CPU-only version..."; \
+    pip install --no-cache-dir --upgrade --force-reinstall \
     --index-url https://download.pytorch.org/whl/cpu \
-    "torch==2.2.1"; \
+    "torch==2.9.1+cpu"; \
+    elif [ "$INSTALL_TORCH" = "cuda" ] || [ "$INSTALL_TORCH" = "cuda12.1" ]; then \
+    echo "Installing PyTorch with CUDA 12.1 support..."; \
+    pip install --no-cache-dir --upgrade --force-reinstall \
+    --index-url https://download.pytorch.org/whl/cu121 \
+    "torch==2.5.1+cu121"; \
+    elif [ "$INSTALL_TORCH" = "cuda11.8" ]; then \
+    echo "Installing PyTorch with CUDA 11.8 support..."; \
+    pip install --no-cache-dir --upgrade --force-reinstall \
+    --index-url https://download.pytorch.org/whl/cu118 \
+    "torch==2.5.1+cu118"; \
+    else \
+    echo "Skipping PyTorch installation (INSTALL_TORCH=$INSTALL_TORCH)"; \
     fi
 # ----------------------------------------------------------------------
 

@@ -58,8 +58,10 @@ pandas==2.3.3                    # Tabular data handling
 scipy==1.16.3                    # Stats + scientific utils
 joblib==1.5.2                    # Model persistence
 protobuf==4.25.3                 # Needed by transformers ecosystem
-numpy==1.26.4                    # Numerical ops
+torch==2.9.1                       # PyTorch (CPU version installed via Dockerfile if needed)
+numpy==2.0.0                       # Numerical ops (updated to fix Windows compatibility)
 scikit-learn==1.8.0              # ML classical models / scaling
+matplotlib>=3.9,<3.11
 
 # Embeddings + LLM tooling (NO LangChain)
 transformers==4.46.3             # Embedding models / tokenizers
