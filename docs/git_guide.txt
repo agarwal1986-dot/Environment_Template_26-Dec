@@ -938,7 +938,8 @@ Typical daily workflow:
     git status                    # Check what changed
     git add -A                    # Stage all changes
     git commit -m "Description"   # Commit changes
-    git push                      # Push to remote
+    git push origin <Branch Name>                      # Push to remote <
+    git push origin main                      # Push to remote <
 
 18.2. Feature Branch Workflow
 
