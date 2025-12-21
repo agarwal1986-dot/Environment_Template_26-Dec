@@ -1,3 +1,56 @@
+# ============================================================================
+# pyproject.toml
+# Agentic mStock Trading Platform - Poetry Project Configuration
+# ============================================================================
+# PURPOSE:
+#   This file defines the Python project configuration using Poetry for
+#   dependency management, packaging, and build configuration. It organizes
+#   dependencies into logical groups (api, db, vector, ml, dev) and specifies
+#   all project metadata and tool configurations.
+#
+# WHAT IT CONTAINS:
+#   - Project metadata (name, version, description, authors)
+#   - Python version requirement (^3.11)
+#   - Core dependencies (base requirements)
+#   - Dependency groups:
+#     * api: FastAPI, uvicorn, httpx (API framework and HTTP client)
+#     * db: PostgreSQL drivers and ORM (psycopg, SQLAlchemy, Alembic)
+#     * vector: Vector database clients (Qdrant, FAISS)
+#     * ml: Machine learning libraries (pandas, scikit-learn, transformers)
+#     * dev: Development tools (pytest, mypy, ruff, black)
+#   - Tool configurations (ruff, mypy, pytest)
+#   - Build configuration for packaging
+#
+# DEPENDENCY GROUPS:
+#   Groups allow installing subsets of dependencies:
+#     poetry install --with api,db,vector,ml,dev  # All groups
+#     poetry install --with api                   # API only
+#     poetry install --with ml                    # ML only
+#
+# BROKER INTEGRATION:
+#   - mStock Trading API Type-A (REST API for orders)
+#   - mStock Trading API Type-B (WebSocket for market data)
+#   - Both installed from Git repositories
+#
+# USAGE:
+#   Install dependencies:
+#     poetry install --with api,db,vector,ml,dev
+#
+#   Add new dependency:
+#     poetry add <package> --group <group-name>
+#
+#   Export for Docker:
+#     poetry export -f requirements.txt --without-hashes
+#
+#   Update dependencies:
+#     poetry update
+#
+# TOOL CONFIGURATIONS:
+#   - Ruff: Code formatting and linting
+#   - MyPy: Static type checking
+#   - Pytest: Testing framework
+# ============================================================================
+
 [tool.poetry]
 name = "trading-platform"
 version = "0.1.0"
@@ -6,7 +59,7 @@ authors = ["Prateek Agarwal <agarwal1986@gmail.com>"]
 readme = "README.md"
 
 # recommended for application projects (not publishing a library)
-# pacage-mode = false
+# package-mode = false
 packages = [{ include = "backend" }]
 
 # Require the export plugin (documented project requirement)

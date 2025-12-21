@@ -1,3 +1,48 @@
+# ============================================================================
+# Docker Compose Configuration
+# Agentic mStock Trading Platform - Production Service Orchestration
+# ============================================================================
+# PURPOSE:
+#   This file defines the complete Docker Compose stack for the Agentic
+#   mStock Trading Platform. It orchestrates all services required for the
+#   trading platform to run, including the API, databases, and vector stores.
+#
+# WHAT IT DEFINES:
+#   - API Service: FastAPI backend application (trading-platform:latest)
+#   - PostgreSQL: Primary relational database for trading data
+#   - Qdrant: Vector database for embeddings and similarity search
+#   - pgAdmin: Database administration interface
+#
+# SERVICE DEPENDENCIES:
+#   - API depends on PostgreSQL (health check) and Qdrant (started)
+#   - Services communicate via Docker network (agentic-mstock-stack_default)
+#   - Secrets are mounted from ../secrets/ directory
+#
+# CONFIGURATION:
+#   - Environment variables loaded from ../.env file
+#   - Database passwords from Docker secrets (../secrets/)
+#   - Ports exposed according to .env configuration
+#   - Health checks ensure services are ready before dependencies start
+#
+# USAGE:
+#   Start all services:
+#     docker compose -f docker/docker-compose.yml --env-file .env up -d
+#
+#   Stop all services:
+#     docker compose -f docker/docker-compose.yml --env-file .env down
+#
+#   View logs:
+#     docker compose -f docker/docker-compose.yml --env-file .env logs -f
+#
+# NETWORK:
+#   All services are connected to the default network: agentic-mstock-stack_default
+#   Services can communicate using service names as hostnames (e.g., postgres, qdrant)
+#
+# VOLUMES:
+#   - PostgreSQL data persisted in named volume
+#   - Qdrant data persisted in named volume
+#   - Secrets mounted from host filesystem
+# ============================================================================
 
 name: agentic-mstock-stack
 

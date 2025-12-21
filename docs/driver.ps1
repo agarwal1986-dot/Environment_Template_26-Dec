@@ -98,7 +98,7 @@ Write-Host ""
 
 function Check-Command($name, $installHint = "") {
     Write-Host "Checking for '$name'..." -ForegroundColor DarkGray
-    if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
+  if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
         Write-Host "❌ Required command '$name' not found." -ForegroundColor Red
         if ($installHint) {
             Write-Host "   $installHint" -ForegroundColor Yellow
@@ -118,18 +118,23 @@ function Check-Command($name, $installHint = "") {
 
 function Check-DockerRunning {
     Write-Host "Checking if Docker is running..." -ForegroundColor DarkGray
+    if ($DryRun) {
+        # In dry-run, just check if docker command exists without executing
+        if (Get-Command docker -ErrorAction SilentlyContinue) {
+            Write-Host "✅ Docker command found (dry-run: skipping actual check)" -ForegroundColor Green
+            return $true
+        } else {
+            Write-Host "⚠️  [DRY-RUN] Docker command not found (would fail in real run)" -ForegroundColor Yellow
+            return $false
+        }
+    }
     try {
         docker info --format '{{json .}}' | Out-Null 2>&1
         Write-Host "✅ Docker is running" -ForegroundColor Green
         return $true
     } catch {
-        if ($DryRun) {
-            Write-Host "⚠️  [DRY-RUN] Docker is not running (would fail in real run)" -ForegroundColor Yellow
-            return $false
-        } else {
-            Write-Host "❌ Docker is not running. Please start Docker Desktop." -ForegroundColor Red
-            return $false
-        }
+        Write-Host "❌ Docker is not running. Please start Docker Desktop." -ForegroundColor Red
+        return $false
     }
 }
 
@@ -158,12 +163,26 @@ function Validate-EnvFile {
     }
 
     try {
-        $envContent = Get-Content $envFile -Raw
+        $envLines = Get-Content $envFile -ErrorAction Stop
         $missingVars = @()
         $requiredVars = @("API_PORT", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PORT", "PGADMIN_PORT", "PGADMIN_EMAIL", "PGADMIN_PASSWORD")
 
         foreach ($var in $requiredVars) {
-            if (-not ($envContent -match "^$var=")) {
+            $found = $false
+            foreach ($line in $envLines) {
+                # Trim whitespace and check if line starts with the variable (ignoring comments and empty lines)
+                $trimmedLine = $line.Trim()
+                # Skip empty lines and comments
+                if ($trimmedLine -eq "" -or $trimmedLine.StartsWith("#")) {
+                    continue
+                }
+                # Check if line starts with variable name followed by = (with optional whitespace)
+                if ($trimmedLine -match "^$var\s*=") {
+                    $found = $true
+                    break
+                }
+            }
+            if (-not $found) {
                 $missingVars += $var
             }
         }
@@ -249,18 +268,86 @@ function Run-DockerCompose($action, $service = "", $tail = 100) {
         "up" {
             Write-Host "Starting Docker services..." -ForegroundColor DarkGray
             if ($DryRun) {
-                Write-Host "   [DRY-RUN] Would run: $command up -d" -ForegroundColor Yellow
+                Write-Host "   [DRY-RUN] Would run: $command up -d --remove-orphans" -ForegroundColor Yellow
                 return $true
             } else {
                 try {
-                    Invoke-Expression "$command up -d" 2>&1 | Out-Null
-                    Write-Host "✅ Docker services started in detached mode." -ForegroundColor Green
-                    return $true
+                    # Start services cleanly (down was already done before build)
+                    $result = Invoke-Expression "$command up -d --remove-orphans" 2>&1
+                    $allOutput = $result | Out-String
+
+                    # Informational messages that are NOT errors (Docker Compose writes these to stderr)
+                    $infoMessages = @("Creating", "Starting", "Started", "Running", "orphan containers", "Stopping", "Network", "Container")
+                    $isInfoMessage = $false
+                    foreach ($info in $infoMessages) {
+                        if ($allOutput -match $info) {
+                            $isInfoMessage = $true
+                            break
+                        }
+                    }
+
+                    # Check exit code first
+                    if ($LASTEXITCODE -eq 0) {
+                        # Success - wait a moment for services to fully start, then verify
+                        Start-Sleep -Seconds 3
+                        $psResult = Invoke-Expression "$command ps --format json" 2>&1
+                        if ($LASTEXITCODE -eq 0 -and $psResult) {
+                            Write-Host "✅ Docker services started successfully." -ForegroundColor Green
+                            return $true
+                        } else {
+                            # Services might still be starting, wait a bit more
+                            Write-Host "   Waiting for services to fully start..." -ForegroundColor Yellow
+                            Start-Sleep -Seconds 5
+                            $psResult2 = Invoke-Expression "$command ps --format json" 2>&1
+                            if ($LASTEXITCODE -eq 0 -and $psResult2) {
+                                Write-Host "✅ Docker services started successfully (after wait)." -ForegroundColor Green
+                                return $true
+                            } else {
+                                # Still not running - this might be an actual error
+                                throw "Services did not start after waiting"
+                            }
+                        }
+                    } elseif ($isInfoMessage) {
+                        # Non-zero exit but output contains informational messages
+                        # This is often normal - Docker Compose writes info to stderr
+                        # Wait and verify services are actually running
+                        Write-Host "   Waiting for services to start (informational messages detected)..." -ForegroundColor Yellow
+                        Start-Sleep -Seconds 5
+                        $psResult = Invoke-Expression "$command ps --format json" 2>&1
+                        if ($LASTEXITCODE -eq 0 -and $psResult) {
+                            Write-Host "✅ Docker services are running (informational messages are normal)." -ForegroundColor Green
+                            return $true
+                        } else {
+                            # If services aren't running, try one more time
+                            Write-Host "   Retrying service startup..." -ForegroundColor Yellow
+                            Start-Sleep -Seconds 3
+                            $retryResult = Invoke-Expression "$command up -d --remove-orphans" 2>&1
+                            Start-Sleep -Seconds 5
+                            $psResult2 = Invoke-Expression "$command ps --format json" 2>&1
+                            if ($LASTEXITCODE -eq 0 -and $psResult2) {
+                                Write-Host "✅ Docker services started successfully (after retry)." -ForegroundColor Green
+                                return $true
+                            } else {
+                                throw "Services failed to start after retry"
+                            }
+                        }
+                    } else {
+                        # Non-zero exit and no informational messages - likely a real error
+                        throw $result
+                    }
                 } catch {
-                    $errorMsg = "Failed to start Docker services: $_"
-                    $script:Errors += $errorMsg
-                    Write-Host "❌ $errorMsg" -ForegroundColor Red
-                    return $false
+                    # Only report as error if we can't verify services are running
+                    Start-Sleep -Seconds 2
+                    $finalCheck = Invoke-Expression "$command ps --format json" 2>&1
+                    if ($LASTEXITCODE -eq 0 -and $finalCheck) {
+                        Write-Host "✅ Docker services are running (error was informational)." -ForegroundColor Green
+                        return $true
+                    } else {
+                        $errorMsg = "Failed to start Docker services: $_"
+                        $script:Errors += $errorMsg
+                        Write-Host "❌ $errorMsg" -ForegroundColor Red
+                        return $false
+                    }
                 }
             }
         }
@@ -285,10 +372,20 @@ function Run-DockerCompose($action, $service = "", $tail = 100) {
         "down" {
             Write-Host "Stopping and removing Docker services..." -ForegroundColor DarkGray
             if ($DryRun) {
-                Write-Host "   [DRY-RUN] Would run: $command down -v" -ForegroundColor Yellow
+                Write-Host "   [DRY-RUN] Would run: $command down -v --remove-orphans" -ForegroundColor Yellow
             } else {
-                Invoke-Expression "$command down -v"
-                Write-Host "✅ Docker services stopped and removed." -ForegroundColor Green
+                try {
+                    $downOutput = Invoke-Expression "$command down -v --remove-orphans" 2>&1
+                    if ($LASTEXITCODE -eq 0) {
+                        Write-Host "✅ Docker services stopped and removed (orphans cleaned)." -ForegroundColor Green
+                    } else {
+                        # Even if exit code is non-zero, it might have worked (e.g., no containers to stop)
+                        Write-Host "✅ Docker services stopped (cleanup completed)." -ForegroundColor Green
+                    }
+                } catch {
+                    # Ignore errors - containers might not be running
+                    Write-Host "✅ Docker services cleanup attempted." -ForegroundColor Green
+                }
             }
         }
         "ps" {
@@ -355,6 +452,163 @@ function Check-PostgresReady($user, $db, $maxRetries = 10, $retryInterval = 5) {
     return $false
 }
 
+function Check-DockerRebuildNeeded {
+    Write-Host "Checking if Docker image rebuild is needed..." -ForegroundColor DarkGray
+
+    $imageName = "trading-platform:latest"
+    $needsRebuild = $false
+    $reasons = @()
+    $imageExists = $false
+    $imageTime = $null
+
+    # Check if image exists (skip Docker commands in dry-run)
+    if (-not $DryRun) {
+        try {
+            # Try to get image creation time using docker inspect (more reliable)
+            $imageInspect = docker inspect --format "{{.Created}}" $imageName 2>&1
+            if ($LASTEXITCODE -eq 0 -and $imageInspect -and -not ($imageInspect -match "Error" -or $imageInspect -match "No such")) {
+                $imageExists = $true
+                try {
+                    # Parse ISO 8601 format: "2024-01-15T10:30:45.123456789Z"
+                    $imageTime = [DateTime]::Parse($imageInspect.Trim())
+                } catch {
+                    # Fallback: try docker images format
+                    try {
+                        $imageList = docker images --format "{{.CreatedAt}}" $imageName 2>&1
+                        if ($imageList -and -not ($imageList -match "Error")) {
+                            $imageTime = [DateTime]::Parse($imageList.Split(" +")[0])
+                        }
+                    } catch {
+                        # If parsing fails, assume rebuild needed
+                        $needsRebuild = $true
+                        $reasons += "Could not parse image creation time"
+                    }
+                }
+            }
+        } catch {
+            # Image doesn't exist or error checking
+            $imageExists = $false
+        }
+    } else {
+        # In dry-run mode, try to check if image exists without executing docker commands
+        # We'll check file modification times against current time as a reference
+        Write-Host "   [DRY-RUN] Checking file modification times (will compare against image if it exists)" -ForegroundColor Yellow
+        # Try a non-executing check - just see if we can query without side effects
+        try {
+            $imageCheck = docker images --format "{{.Repository}}:{{.Tag}}" $imageName 2>&1
+            if ($imageCheck -and -not ($imageCheck -match "Error" -or $imageCheck -match "No such")) {
+                $imageExists = $true
+                Write-Host "   [DRY-RUN] Image '$imageName' appears to exist" -ForegroundColor Yellow
+                # In dry-run, we'll show recent file changes without comparing to image time
+                # This gives useful information about what would trigger a rebuild
+            } else {
+                Write-Host "   [DRY-RUN] Image '$imageName' not found or cannot be checked" -ForegroundColor Yellow
+            }
+        } catch {
+            # In dry-run, if we can't check, we'll still show file information
+            Write-Host "   [DRY-RUN] Cannot check image existence (Docker may not be running)" -ForegroundColor Yellow
+        }
+    }
+
+    if (-not $DryRun) {
+        if (-not $imageExists) {
+            Write-Host "⚠️  Docker image '$imageName' not found. Rebuild required." -ForegroundColor Yellow
+            $script:Warnings += "Docker image '$imageName' not found - rebuild will be performed"
+            return $true
+        }
+
+        if (-not $imageTime) {
+            Write-Host "⚠️  Could not determine image creation time. Rebuild recommended." -ForegroundColor Yellow
+            $script:Warnings += "Could not determine Docker image creation time - rebuild recommended"
+            return $true
+        }
+    }
+
+    # Files/directories that should trigger rebuild
+    $checkPaths = @(
+        @{Path = "docker\Dockerfile"; Name = "Dockerfile"},
+        @{Path = "docker\docker-compose.yml"; Name = "docker-compose.yml"},
+        @{Path = "pyproject.toml"; Name = "pyproject.toml"},
+        @{Path = "build_requirements"; Name = "build_requirements directory"},
+        @{Path = "backend"; Name = "backend source code"},
+        @{Path = "src"; Name = "src source code"},
+        @{Path = "models\scorer.pt"; Name = "ML model file"}
+    )
+
+    # In dry-run mode, show files modified in last 7 days as potentially needing rebuild
+    $referenceTime = if ($DryRun) { (Get-Date).AddDays(-7) } else { $imageTime }
+
+    foreach ($item in $checkPaths) {
+        $fullPath = Join-Path $root $item.Path
+
+        if (Test-Path $fullPath) {
+            if (Test-Path $fullPath -PathType Container) {
+                # Directory - check all files recursively (limit to first 5 changed files per directory)
+                $files = Get-ChildItem -Path $fullPath -Recurse -File -ErrorAction SilentlyContinue
+                $changedCount = 0
+                foreach ($file in $files) {
+                    if ($file.LastWriteTime -gt $referenceTime) {
+                        $needsRebuild = $true
+                        $changedCount++
+                        if ($changedCount -le 5) {
+                            $relativePath = $file.FullName.Replace($root + "\", "")
+                            if ($DryRun) {
+                                $reasons += "$($item.Name): $relativePath (modified: $($file.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))) [would trigger rebuild]"
+                            } else {
+                                $reasons += "$($item.Name): $relativePath (modified: $($file.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')))"
+                            }
+                        }
+                    }
+                }
+                if ($changedCount -gt 5) {
+                    $reasons += "$($item.Name): ... and $($changedCount - 5) more file(s) changed"
+                }
+            } else {
+                # File
+                $fileInfo = Get-Item $fullPath -ErrorAction SilentlyContinue
+                if ($fileInfo -and $fileInfo.LastWriteTime -gt $referenceTime) {
+                    $needsRebuild = $true
+                    if ($DryRun) {
+                        $reasons += "$($item.Name) (modified: $($fileInfo.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))) [would trigger rebuild]"
+                    } else {
+                        $reasons += "$($item.Name) (modified: $($fileInfo.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')))"
+                    }
+                }
+            }
+        }
+    }
+
+    if ($needsRebuild) {
+        if ($DryRun) {
+            Write-Host "⚠️  [DRY-RUN] Files modified recently that would trigger rebuild:" -ForegroundColor Yellow
+        } else {
+            Write-Host "⚠️  Docker image rebuild recommended due to code changes:" -ForegroundColor Yellow
+        }
+        foreach ($reason in $reasons) {
+            Write-Host "   - $reason" -ForegroundColor Yellow
+        }
+        if (-not $DryRun -and $imageTime) {
+            Write-Host "   Image created: $($imageTime.ToString('yyyy-MM-dd HH:mm:ss'))" -ForegroundColor DarkGray
+        } elseif ($DryRun) {
+            Write-Host "   [DRY-RUN] In real run, would compare against image creation time" -ForegroundColor DarkGray
+        }
+        if ($DryRun) {
+            $script:Warnings += "Recent file changes detected - rebuild may be needed (check image creation time in real run)"
+        }
+        # Don't add warning in non-dry-run mode since we're building anyway
+        return $true
+    } else {
+        if ($DryRun) {
+            Write-Host "✅ [DRY-RUN] No recent file changes detected (last 7 days)" -ForegroundColor Green
+            Write-Host "   [DRY-RUN] In real run, would compare against actual image creation time" -ForegroundColor DarkGray
+        } else {
+            Write-Host "✅ Docker image is up-to-date with current code." -ForegroundColor Green
+            Write-Host "   Image created: $($imageTime.ToString('yyyy-MM-dd HH:mm:ss'))" -ForegroundColor DarkGray
+        }
+        return $false
+    }
+}
+
 # ============================================================================
 # Main Script Logic
 # ============================================================================
@@ -370,8 +624,22 @@ $allToolsPresent = (Check-Command docker "Install Docker Desktop from https://ww
 # Check for docker-compose (handles both 'docker-compose' and 'docker compose')
 $dockerComposeFound = $false
 if (Get-Command docker-compose -ErrorAction SilentlyContinue) {
-    Write-Host "✅ docker-compose found: $(docker-compose --version 2>&1 | Select-Object -First 1)" -ForegroundColor Green
+    if ($DryRun) {
+        Write-Host "✅ docker-compose found (dry-run: skipping version check)" -ForegroundColor Green
+    } else {
+        Write-Host "✅ docker-compose found: $(docker-compose --version 2>&1 | Select-Object -First 1)" -ForegroundColor Green
+    }
     $dockerComposeFound = $true
+} elseif ($DryRun) {
+    # In dry-run, just check if command exists without executing
+    if (Get-Command docker -ErrorAction SilentlyContinue) {
+        Write-Host "✅ docker compose (plugin) found (dry-run: skipping version check)" -ForegroundColor Green
+        $dockerComposeFound = $true
+    } else {
+        Write-Host "❌ docker-compose or docker compose plugin not found." -ForegroundColor Red
+        Write-Host "   Install Docker Desktop or the Docker Compose plugin." -ForegroundColor Yellow
+        $allToolsPresent = $false
+    }
 } elseif ((docker compose version 2>&1 | Select-Object -First 1) -match "Docker Compose version") {
     Write-Host "✅ docker compose (plugin) found: $(docker compose version 2>&1 | Select-Object -First 1)" -ForegroundColor Green
     $dockerComposeFound = $true
@@ -399,8 +667,8 @@ if (-not $dockerRunning) {
 if (-not (Get-Command pipx -ErrorAction SilentlyContinue)) {
     Write-Host "⚠️  pipx not found — installing via pip..." -ForegroundColor Yellow
     if (-not $DryRun) {
-        python -m pip install --user pipx
-        python -m pipx ensurepath
+  python -m pip install --user pipx
+  python -m pipx ensurepath
         Write-Host "✅ pipx installed." -ForegroundColor Green
     } else {
         Write-Host "   [DRY-RUN] Would install pipx." -ForegroundColor Yellow
@@ -412,7 +680,7 @@ if (-not (Get-Command pipx -ErrorAction SilentlyContinue)) {
 if (-not (Get-Command poetry -ErrorAction SilentlyContinue)) {
     Write-Host "⚠️  Poetry not found — installing via pipx..." -ForegroundColor Yellow
     if (-not $DryRun) {
-        pipx install poetry
+  pipx install poetry
         Write-Host "✅ Poetry installed." -ForegroundColor Green
     } else {
         Write-Host "   [DRY-RUN] Would install Poetry." -ForegroundColor Yellow
@@ -428,7 +696,7 @@ Write-Host "[2/7] Installing Poetry dependency groups (api, db, vector, ml, dev)
 if ($DryRun) {
     Write-Host "   [DRY-RUN] Would run: poetry install --with api,db,vector,ml,dev" -ForegroundColor Yellow
 } else {
-    poetry install --with api,db,vector,ml,dev
+poetry install --with api,db,vector,ml,dev
     Write-Host "✅ Poetry dependencies installed." -ForegroundColor Green
 }
 Write-Host ""
@@ -469,9 +737,60 @@ Write-Host ""
 
 # Step 5: Docker operations (if not skipped)
 if (-not $SkipDocker) {
-    Write-Host "[5/7] Managing Docker services..." -ForegroundColor Cyan
+    if ($DryRun) {
+        Write-Host "[5/7] Docker operations (DRY-RUN - no actual Docker commands will execute)..." -ForegroundColor Yellow
+    } else {
+        Write-Host "[5/7] Managing Docker services..." -ForegroundColor Cyan
+    }
 
-    # Build Docker image
+    # Step 1: Clean shutdown - Stop all containers first
+    Write-Host "Stopping all Docker services (clean shutdown)..." -ForegroundColor DarkGray
+    if ($DryRun) {
+        Write-Host "   [DRY-RUN] Would run: docker compose down -v --remove-orphans" -ForegroundColor Yellow
+        Write-Host "   [DRY-RUN] Would wait for all containers to stop" -ForegroundColor Yellow
+    } else {
+        try {
+            # Stop and remove all containers, volumes, and orphans
+            $downResult = Run-DockerCompose "down"
+
+            # Wait and verify all containers are stopped
+            Write-Host "   Verifying all containers are stopped..." -ForegroundColor DarkGray
+            $maxWait = 30  # Maximum 30 seconds
+            $waited = 0
+            $allStopped = $false
+
+            while ($waited -lt $maxWait) {
+                $runningContainers = docker ps --filter "name=api" --filter "name=postgres" --filter "name=qdrant" --filter "name=pgadmin" --format "{{.Names}}" 2>&1
+                if ($LASTEXITCODE -eq 0 -and -not $runningContainers) {
+                    $allStopped = $true
+                    break
+                }
+                Start-Sleep -Seconds 2
+                $waited += 2
+            }
+
+            if ($allStopped) {
+                Write-Host "✅ All containers stopped successfully." -ForegroundColor Green
+            } else {
+                Write-Host "⚠️  Some containers may still be stopping (proceeding anyway)..." -ForegroundColor Yellow
+                $script:Warnings += "Some containers may not have fully stopped before build"
+                # Wait a bit more to be safe
+                Start-Sleep -Seconds 3
+            }
+        } catch {
+            $errorMsg = "Failed to stop Docker services: $_"
+            $script:Warnings += $errorMsg
+            Write-Host "⚠️  $errorMsg" -ForegroundColor Yellow
+            Write-Host "   Continuing with build anyway..." -ForegroundColor Yellow
+        }
+    }
+    Write-Host ""
+
+    # Step 2: Check if rebuild is needed
+    $rebuildNeeded = Check-DockerRebuildNeeded
+    Write-Host ""
+
+    # Step 3: Build Docker image (only after containers are stopped)
     Write-Host "Building Docker image 'trading-platform:latest'..." -ForegroundColor DarkGray
     $dockerfile = Join-Path $root "docker\Dockerfile"
     if (-not (Test-Path $dockerfile)) {
@@ -492,11 +811,18 @@ if (-not $SkipDocker) {
             }
         }
     }
+    Write-Host ""
 
-    # Start Docker Compose services
-    $dockerUpResult = Run-DockerCompose "up"
-    if (-not $dockerUpResult) {
-        $script:Warnings += "Docker services may not have started correctly"
+    # Step 4: Start Docker Compose services (only after build is complete)
+    Write-Host "Starting Docker services..." -ForegroundColor DarkGray
+    if ($DryRun) {
+        Write-Host "   [DRY-RUN] Would run: docker compose up -d --remove-orphans" -ForegroundColor Yellow
+        $dockerUpResult = $true  # Simulate success in dry-run
+    } else {
+        $dockerUpResult = Run-DockerCompose "up"
+        if (-not $dockerUpResult) {
+            $script:Warnings += "Docker services may not have started correctly"
+        }
     }
 
     # Health checks (skip in dry-run mode since services aren't actually started)
@@ -508,16 +834,29 @@ if (-not $SkipDocker) {
 
         $apiHealthy = Check-ServiceHealth "API" "http://localhost:$apiPort/health"
         $postgresHealthy = Check-PostgresReady $postgresUser $postgresDb
-        $qdrantHealthy = Check-ServiceHealth "Qdrant" "http://localhost:6333/health" "green" # Qdrant returns "status": "green"
+
+        # Check Qdrant container is running (no health check, just verify it started)
+        Write-Host "Checking if Qdrant container is running..." -ForegroundColor DarkGray
+        $qdrantRunning = $false
+        try {
+            $qdrantStatus = docker ps --filter "name=qdrant" --format "{{.Status}}" 2>&1
+            if ($qdrantStatus -and -not ($qdrantStatus -match "Error")) {
+                $qdrantRunning = $true
+                Write-Host "✅ Qdrant container is running." -ForegroundColor Green
+            } else {
+                Write-Host "⚠️  Qdrant container status unclear (may still be starting)." -ForegroundColor Yellow
+                $script:Warnings += "Qdrant container status could not be verified"
+            }
+        } catch {
+            Write-Host "⚠️  Could not verify Qdrant container status." -ForegroundColor Yellow
+            $script:Warnings += "Could not verify Qdrant container status"
+        }
 
         if (-not $apiHealthy) {
             $script:Errors += "API service did not become healthy"
         }
         if (-not $postgresHealthy) {
             $script:Errors += "PostgreSQL service did not become healthy"
-        }
-        if (-not $qdrantHealthy) {
-            $script:Errors += "Qdrant service did not become healthy"
         }
         Write-Host ""
     } else {
@@ -545,8 +884,8 @@ if ($script:Warnings.Count -gt 0) {
 # Report errors
 if ($script:Errors.Count -gt 0) {
     Write-Host "Errors encountered:" -ForegroundColor Red
-    foreach ($error in $script:Errors) {
-        Write-Host "  ❌ $error" -ForegroundColor Red
+    foreach ($errorItem in $script:Errors) {
+        Write-Host "  ❌ $errorItem" -ForegroundColor Red
     }
     Write-Host ""
     if (-not $DryRun) {

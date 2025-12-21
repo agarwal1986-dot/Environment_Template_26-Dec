@@ -1,10 +1,48 @@
 # ============================================================================
 # PowerShell Profile Setup Script
-# Adds convenient shortcuts for the driver script to your PowerShell profile
-# Integrates with existing Docker shortcuts if present
+# Agentic mStock Trading Platform - Driver Script Shortcuts Installer
 # ============================================================================
-# Usage: Run this script once to add shortcuts to your PowerShell profile
-#   powershell -ExecutionPolicy Bypass -File .\docs\setup_powershell_profile.ps1
+# PURPOSE:
+#   This script automates the setup of convenient PowerShell shortcuts for
+#   the driver script, making it easy to run setup commands from anywhere
+#   in your PowerShell session.
+#
+# WHAT IT DOES:
+#   1. Creates PowerShell profile if it doesn't exist
+#   2. Detects existing project root configuration
+#   3. Adds driver script shortcuts (setup, setup-test, setup-nodocker)
+#   4. Integrates with existing Docker shortcuts if present
+#   5. Adds helper function (_cdroot) if needed
+#   6. Preserves existing profile content
+#
+# SHORTCUTS ADDED:
+#   - setup                    : Full setup (runs driver.bat)
+#   - setup-test               : Test/dry-run mode
+#   - setup-nodocker           : Setup without Docker
+#   - Setup-TradingPlatform    : Full command with all options
+#
+# INTEGRATION:
+#   - Detects existing $ProjectRoot variable in profile
+#   - Detects existing _cdroot function
+#   - Preserves existing Docker shortcuts (dcb, dcu, dcd, etc.)
+#   - Avoids duplicate entries
+#
+# USAGE:
+#   Run this script once to add shortcuts to your PowerShell profile:
+#     powershell -ExecutionPolicy Bypass -File .\docs\setup_powershell_profile.ps1
+#
+#   Or with custom project root:
+#     powershell -ExecutionPolicy Bypass -File .\docs\setup_powershell_profile.ps1 -ProjectRoot "C:\Your\Path"
+#
+# AFTER RUNNING:
+#   - Reload profile: . $PROFILE
+#   - Or restart PowerShell
+#   - Then use: setup, setup-test, setup-nodocker
+#
+# SAFETY:
+#   - Checks if shortcuts already exist before adding
+#   - Prompts before overwriting existing shortcuts
+#   - Preserves all existing profile content
 # ============================================================================
 
 param(

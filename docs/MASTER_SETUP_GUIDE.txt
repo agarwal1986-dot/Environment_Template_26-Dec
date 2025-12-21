@@ -1,8 +1,19 @@
-
-MASTER SETUP GUIDE — Trading Platform (Windows)
-================================================
-
-This document merges your step list with the finalized instructions we prepared earlier. It covers:
+# ============================================================================
+# Master Setup Guide
+# Agentic mStock Trading Platform - Complete Windows Installation Guide
+# ============================================================================
+# PURPOSE:
+#   This is the comprehensive setup guide for installing and configuring
+#   the Agentic mStock Trading Platform on Windows systems. It provides
+#   step-by-step instructions for all prerequisites and components.
+#
+# WHO IS THIS FOR:
+#   - New developers setting up the project for the first time
+#   - System administrators deploying the platform
+#   - Anyone who needs to understand the complete setup process
+#
+# WHAT IT COVERS:
+#   This document merges your step list with finalized instructions and covers:
 - Git + GitHub Desktop
 - Python 3.11 + pipx + Poetry
 - VS Code (extensions, Copilot)

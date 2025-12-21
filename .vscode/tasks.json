@@ -4,42 +4,117 @@
     {
       "label": "Format (Ruff)",
       "type": "shell",
-      "command": "ruff format . && ruff check . --fix"
+      "command": "ruff format . && ruff check . --fix",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
     },
     {
       "label": "Type-check (MyPy)",
       "type": "shell",
-      "command": "mypy backend"
+      "command": "mypy backend",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$tsc",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "test"
     },
     {
       "label": "Tests (PyTest)",
       "type": "shell",
-      "command": "pytest"
+      "command": "pytest",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "test"
     },
     {
       "label": "Export requirements (Poetry)",
       "type": "shell",
-      "command": "pwsh ./scripts/export_requirements_for_docker.ps1"
+      "command": "pwsh ./scripts/export_requirements_for_docker.ps1",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
     },
     {
       "label": "Docker: Build",
       "type": "shell",
-      "command": "docker compose -f docker/docker-compose.yml --env-file .env build"
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env build",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
     },
     {
       "label": "Compose: Up",
       "type": "shell",
-      "command": "docker compose -f docker/docker-compose.yml --env-file .env up -d"
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env up -d",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
     },
     {
       "label": "Compose: Down",
       "type": "shell",
-      "command": "docker compose -f docker/docker-compose.yml --env-file .env down"
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
     },
     {
       "label": "Compose: Ps",
       "type": "shell",
-      "command": "docker compose -f docker/docker-compose.yml --env-file .env ps"
+      "command": "docker compose -f docker/docker-compose.yml --env-file .env ps",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
     }
   ]
 }

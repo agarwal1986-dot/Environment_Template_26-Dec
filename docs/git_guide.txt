@@ -1,3 +1,41 @@
+# ============================================================================
+# Comprehensive Git Guide
+# Agentic mStock Trading Platform - Complete Git Reference Manual
+# ============================================================================
+# PURPOSE:
+#   This document provides a comprehensive reference guide for Git commands
+#   and workflows used in the Agentic mStock Trading Platform project.
+#   It covers everything from basic operations to advanced Git techniques.
+#
+# WHO IS THIS FOR:
+#   - Developers new to Git who need a complete reference
+#   - Experienced developers who want a quick command reference
+#   - Team members who need to understand Git workflows for this project
+#
+# WHAT IT COVERS:
+#   1. Git Basics: Installation, configuration, repository initialization
+#   2. Git Status: Checking repository state and changes
+#   3. Staging Files: Adding files to the staging area
+#   4. Committing Changes: Creating commits with proper messages
+#   5. Branching: Creating, switching, and managing branches
+#   6. Checking Out: Switching between branches and commits
+#   7. Viewing Changes: Inspecting diffs and commit history
+#   8. Merging: Combining branches and resolving conflicts
+#   9. Remote Operations: Working with remote repositories
+#   10. Advanced Topics: Rebasing, stashing, tagging, and more
+#
+# HOW TO USE:
+#   - Use as a reference when you need to look up a specific Git command
+#   - Follow along with examples to learn Git workflows
+#   - Share with team members who need Git guidance
+#
+# BEST PRACTICES:
+#   - Always check status before committing
+#   - Write clear, descriptive commit messages
+#   - Use branches for feature development
+#   - Regularly sync with remote repository
+# ============================================================================
+
 ================================================================================
                     COMPREHENSIVE GIT GUIDE
                     Agentic mStock Trading Platform

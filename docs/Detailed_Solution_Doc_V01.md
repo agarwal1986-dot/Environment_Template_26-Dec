@@ -1,3 +1,40 @@
+<!-- ============================================================================
+     Detailed Solution Design Document
+     Agentic mStock Trading Platform - Comprehensive Technical Architecture
+     ============================================================================
+     PURPOSE:
+       This document provides a detailed technical solution design for the
+       Agentic mStock Trading Platform. It covers architecture, components,
+       data flow, integrations, and implementation details.
+
+     WHO IS THIS FOR:
+       - Architects designing system components
+       - Developers implementing features
+       - DevOps engineers planning deployment
+       - Technical leads making design decisions
+       - New team members understanding the system
+
+     WHAT IT COVERS:
+       - Executive summary and problem statement
+       - Complete system architecture and component design
+       - Data flow and processing pipelines
+       - Technology stack and integration details
+       - Security, compliance, and deployment architecture
+       - Implementation flow and design rationale
+       - Environment setup and maintenance procedures
+
+     HOW TO USE:
+       - Reference for architectural decisions
+       - Guide for implementing new features
+       - Documentation for system understanding
+       - Basis for technical discussions and reviews
+       - Onboarding material for new developers
+
+     DOCUMENT STRUCTURE:
+       The document is organized into 15 major sections covering all aspects
+       of the system from high-level overview to detailed implementation.
+     ============================================================================ -->
+
 # Detailed Solution Design Document
 ## Agentic mStock Trading Platform - Version 1.0
 

@@ -1,4 +1,54 @@
 #!/usr/bin/env bash
+# ============================================================================
+# Export Requirements for Docker
+# Agentic mStock Trading Platform - Poetry to pip Requirements Converter
+# Bash Script (Linux/macOS)
+# ============================================================================
+# PURPOSE:
+#   This script exports Poetry dependency groups into pip-compatible
+#   requirements.txt files for use in Docker builds and CI/CD pipelines.
+#   It creates role-based requirement files organized by feature groups.
+#
+# WHAT IT DOES:
+#   1. Exports Poetry groups (api, db, vector, ml, dev) to separate files
+#   2. Creates broker SDK placeholder file (user-controlled)
+#   3. Combines all requirements into all.txt for Docker builds
+#   4. Organizes files in build_requirements/ directory
+#
+# OUTPUT FILES:
+#   - base.txt: Core dependencies (no groups)
+#   - api.txt: API-related dependencies
+#   - db-postgres.txt: PostgreSQL database dependencies
+#   - vector.txt: Vector database (Qdrant) dependencies
+#   - ml-light.txt: Machine learning dependencies
+#   - dev.txt: Development tools and dependencies
+#   - broker-mstock.txt: Broker SDK placeholders (commented out)
+#   - all.txt: Master file that includes all above files
+#
+# USAGE:
+#   Run from project root:
+#     bash scripts/export_requirements_for_docker.sh
+#
+#   Or via driver script (automatically called during setup):
+#     ./docs/driver.sh
+#
+# WHEN IT RUNS:
+#   - Automatically during driver.sh setup process
+#   - Before Docker image builds
+#   - When dependencies change in pyproject.toml
+#
+# IMPORTANT NOTES:
+#   - build_requirements/ directory is generated and should NOT be committed to Git
+#   - Files are recreated each time this script runs
+#   - Broker SDKs are commented out by default (uncomment when ready)
+#   - Uses --without-hashes for compatibility with pip
+#
+# DEPENDENCIES:
+#   - Requires Poetry to be installed (pipx install poetry)
+#   - Reads pyproject.toml for dependency groups
+#   - Creates build_requirements/ directory if it doesn't exist
+# ============================================================================
+
 set -euo pipefail
 
 # ensure poetry is available

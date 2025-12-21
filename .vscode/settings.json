@@ -31,7 +31,12 @@
   ],
   "docker.dockerFilePaths": [
     "docker/Dockerfile"
-  ]
+  ],
+  "python.terminal.activateEnvironment": true,
+  "python.terminal.activateEnvInCurrentTerminal": true,
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}"
+  ],
   "workbench.editor.closeOnFileDelete": true,
   "explorer.confirmDelete": false
 }

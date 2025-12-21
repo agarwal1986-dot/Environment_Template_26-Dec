@@ -1,3 +1,36 @@
+# ============================================================================
+# Docker Compose Development Configuration
+# Agentic mStock Trading Platform - Development Override File
+# ============================================================================
+# PURPOSE:
+#   This file provides development-specific overrides for docker-compose.yml.
+#   It enables hot-reload, volume mounting, and development-friendly settings.
+#
+# WHAT IT DOES:
+#   - Mounts local source code as volume for live code changes
+#   - Enables auto-reload for FastAPI (--reload flag)
+#   - Uses development container name (api-dev)
+#   - Allows code changes without rebuilding Docker image
+#
+# USAGE:
+#   Start with development overrides:
+#     docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml --env-file .env up -d
+#
+#   This will:
+#     - Use the base docker-compose.yml configuration
+#     - Apply development overrides from this file
+#     - Mount local code directory for live editing
+#     - Enable auto-reload on code changes
+#
+# WHEN TO USE:
+#   - During active development when you need to see code changes immediately
+#   - When debugging and need to modify code frequently
+#   - For local testing without rebuilding images
+#
+# NOTE:
+#   This file extends docker-compose.yml, so it only defines overrides.
+#   The base services (postgres, qdrant, pgadmin) are defined in the main file.
+# ============================================================================
 
 version: "3.9"
 

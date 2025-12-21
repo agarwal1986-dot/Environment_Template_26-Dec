@@ -1,3 +1,29 @@
+# ============================================================================
+# Maintenance Activities Checklist
+# Agentic mStock Trading Platform - Regular Maintenance Tasks
+# ============================================================================
+# PURPOSE:
+#   This file contains a checklist of regular maintenance activities that
+#   should be performed to keep the trading platform secure, up-to-date,
+#   and running smoothly.
+#
+# USAGE:
+#   Review this list periodically (weekly/monthly) and perform the necessary
+#   maintenance tasks. Check off items as they are completed.
+#
+# MAINTENANCE CATEGORIES:
+#   1. Security Updates: Password changes, encryption key rotation
+#   2. Infrastructure Updates: Docker updates, database schema changes
+#   3. Data Management: Vector DB updates, cleanup scripts
+#   4. Development Workflow: Driver script updates, daily validation
+#
+# FREQUENCY:
+#   - Daily: Run driver.bat to validate setup
+#   - Weekly: Review and update driver scripts
+#   - Monthly: Security updates (passwords, encryption keys)
+#   - As needed: Docker updates, schema changes, vector DB maintenance
+# ============================================================================
+
 DB Password Change
 PROSgert PASSWORD Change
 
@@ -13,3 +39,7 @@ Vector DB updates (HOT/WARM/COLD)
 DB scema defination udpates
 
 create driver script (sample in dcos currently for one click set up )
+
+run drivers.bat and keep it update daily
+
+

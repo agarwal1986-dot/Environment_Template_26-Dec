@@ -3,14 +3,59 @@
 # Driver Script: One-Click Setup for Agentic mStock Trading Platform
 # Linux/macOS Bash - Automated Setup Script
 # ============================================================================
-# This script performs end-to-end setup:
-# 1. Checks required tools (Git, Python, Docker, Poetry)
-# 2. Installs Poetry if needed
-# 3. Installs Poetry dependency groups (api, db, vector, ml, dev)
-# 4. Exports pip requirements for Docker
-# 5. Validates .env and secrets
-# 6. Starts Docker services (Postgres, Qdrant, pgAdmin, API)
-# 7. Verifies containers are healthy
+# PURPOSE:
+#   This script automates the complete setup process for the Agentic mStock
+#   Trading Platform on Linux and macOS systems. It performs end-to-end
+#   validation, installation, and configuration of all required components.
+#
+# WHAT IT DOES:
+#   1. Checks required tools (Git, Python, Docker, Poetry)
+#      - Verifies all dependencies are installed and accessible
+#      - Provides installation hints if tools are missing
+#   2. Installs Poetry if needed
+#      - Installs pipx if not present
+#      - Installs Poetry via pipx for dependency management
+#   3. Installs Poetry dependency groups (api, db, vector, ml, dev)
+#      - Installs all project dependencies organized by feature groups
+#   4. Exports pip requirements for Docker
+#      - Generates requirements.txt files for Docker image builds
+#   5. Validates .env and secrets
+#      - Checks .env file exists and contains required variables
+#      - Creates secrets directory and files if missing
+#   6. Manages Docker services (Postgres, Qdrant, pgAdmin, API)
+#      - Stops existing containers cleanly
+#      - Builds Docker images if needed
+#      - Starts all services in detached mode
+#   7. Verifies containers are healthy
+#      - Performs health checks on API, PostgreSQL, and Qdrant
+#      - Waits for services to become ready before reporting success
+#
+# FEATURES:
+#   - Dry-run mode: Validates everything without making changes
+#   - Error collection: Continues through all checks, reports all issues
+#   - Comprehensive validation: Checks tools, configs, and services
+#   - Cross-platform: Works on Linux and macOS
+#
+# USAGE:
+#   ./docs/driver.sh [options]
+#
+# OPTIONS:
+#   -DryRun, -Test, --dry-run, --test
+#       Test mode - validates everything but doesn't make changes
+#   -SkipDocker, --skip-docker
+#       Skip Docker operations (useful for testing without Docker)
+#   -Help, --help, -h
+#       Display help information
+#
+# EXAMPLES:
+#   ./docs/driver.sh              # Normal setup
+#   ./docs/driver.sh -DryRun      # Test mode (no changes)
+#   ./docs/driver.sh -SkipDocker  # Setup without Docker
+#
+# ERROR HANDLING:
+#   The script collects errors and warnings throughout execution and reports
+#   them at the end, allowing you to see all issues at once rather than
+#   stopping at the first failure.
 # ============================================================================
 
 set -uo pipefail  # Remove -e so script continues on errors
