@@ -31,7 +31,7 @@
 #       - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
 #     - Used for ML model inference (scorer.pt)
 #     - Overrides torch from exported requirements
-#     - NumPy is pinned to 2.0.0 BEFORE any package installation
+#     - NumPy 2.0.0 is already in requirements (ml-light.txt), installed automatically
 #     - For CUDA: Requires nvidia-docker runtime and compatible GPU
 #
 # VERSION ALIGNMENT:
@@ -80,19 +80,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy Poetry-exported requirements (generated via your PS export script)
-COPY build_requirements /app/requirements
+# Copy Poetry-exported requirements FIRST (for better Docker layer caching)
+# Copy individual files to maximize cache hits (only changed files invalidate cache)
+# This layer is cached unless requirements files change
+COPY build_requirements/*.txt /app/requirements/
 
-# Upgrade pip
+# Upgrade pip (cached unless Python base image changes)
 RUN pip install --upgrade pip
 
-# Pin NumPy to 2.0.0 FIRST (fixes Windows compatibility, compatible with torch 2.9.1)
-# This ensures NumPy is installed before any packages that depend on it
-# CRITICAL: NumPy must be installed first to prevent compatibility issues
-RUN pip install --no-cache-dir --upgrade --force-reinstall "numpy==2.0.0"
-
-# Install all requirements (includes torch 2.9.1 from exported requirements)
-# This installs all dependencies from Poetry-exported requirements
+# Install all requirements (includes numpy==2.0.0 and torch 2.9.1 from exported requirements)
+# NumPy 2.0.0 is already in ml-light.txt, so pip will install it in correct dependency order
+# This layer is cached unless requirements files change
 # Note: torch 2.9.1 will be installed here, but may be overridden below
 RUN pip install --no-cache-dir -r /app/requirements/all.txt
 
@@ -142,7 +140,8 @@ RUN if [ "$INSTALL_TORCH" = "1" ]; then \
 
 ##############
 
-# Copy the rest of the app
+# Copy application code LAST (changes most frequently, so this invalidates cache last)
+# This allows dependency installation layers above to be cached when only code changes
 COPY . /app
 
 # FastAPI default command (adjust if your entrypoint differs)

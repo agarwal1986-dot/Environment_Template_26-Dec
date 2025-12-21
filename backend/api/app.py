@@ -9,12 +9,12 @@ app = FastAPI()
 
 # ---- Health & Root ---------------------------------------------------
 @app.get("/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.get("/")
-def root():
+def root() -> dict[str, str]:
     return {"message": "Agentic mStock Trading Platform API"}
 
 
@@ -61,7 +61,7 @@ class ScoreResponse(BaseModel):
 
 
 @app.post("/ml/score", response_model=ScoreResponse)
-def ml_score(req: ScoreRequest):
+def ml_score(req: ScoreRequest) -> ScoreResponse:
     if SCORER is None or not TORCH_AVAILABLE:
         raise HTTPException(
             status_code=503,

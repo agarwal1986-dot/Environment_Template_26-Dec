@@ -28,6 +28,7 @@ Thumbs.db
 dist/
 build/
 build_requirements/
+build_requirements/.last_export_hash
 
 # 📂 Embedded repos
 pytradingapi-typeA/

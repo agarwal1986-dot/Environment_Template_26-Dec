@@ -85,6 +85,11 @@ if ($DryRun) {
     Write-Host "  🧪 TEST/DRY-RUN MODE - No changes will be made" -ForegroundColor Yellow
     Write-Host "===================================================================" -ForegroundColor Yellow
     Write-Host ""
+    Write-Host "[DEBUG] DryRun flag is ACTIVE - all destructive operations will be skipped" -ForegroundColor DarkYellow
+    Write-Host ""
+} else {
+    Write-Host "[DEBUG] DryRun flag is INACTIVE - operations will execute normally" -ForegroundColor DarkGray
+    Write-Host ""
 }
 
 Write-Host "===================================================================" -ForegroundColor Cyan
@@ -695,10 +700,15 @@ Write-Host ""
 Write-Host "[2/8] Updating Poetry lock file..." -ForegroundColor Cyan
 if ($DryRun) {
     Write-Host "   [DRY-RUN] Would run: poetry lock" -ForegroundColor Yellow
+    Write-Host "   [DRY-RUN] Skipping actual lock file update" -ForegroundColor Yellow
 } else {
     try {
         poetry lock 2>&1 | Out-Null
-        Write-Host "✅ Poetry lock file updated." -ForegroundColor Green
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "✅ Poetry lock file updated." -ForegroundColor Green
+        } else {
+            Write-Host "⚠️  Poetry lock update had warnings (continuing anyway)..." -ForegroundColor Yellow
+        }
     } catch {
         Write-Host "⚠️  Poetry lock update had warnings (continuing anyway)..." -ForegroundColor Yellow
     }
@@ -709,9 +719,15 @@ Write-Host ""
 Write-Host "[3/8] Installing Poetry dependency groups (api, db, vector, ml, dev)..." -ForegroundColor Cyan
 if ($DryRun) {
     Write-Host "   [DRY-RUN] Would run: poetry install --with api,db,vector,ml,dev" -ForegroundColor Yellow
+    Write-Host "   [DRY-RUN] Skipping actual dependency installation" -ForegroundColor Yellow
 } else {
     poetry install --with api,db,vector,ml,dev
-    Write-Host "✅ Poetry dependencies installed." -ForegroundColor Green
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "✅ Poetry dependencies installed." -ForegroundColor Green
+    } else {
+        $script:Warnings += "Poetry install may have had issues"
+        Write-Host "⚠️  Poetry install completed with warnings" -ForegroundColor Yellow
+    }
 }
 Write-Host ""
 
@@ -725,6 +741,7 @@ if (-not (Test-Path $exportScript)) {
 } else {
     if ($DryRun) {
         Write-Host "   [DRY-RUN] Would run: & `"$exportScript`"" -ForegroundColor Yellow
+        Write-Host "   [DRY-RUN] Skipping actual requirements export" -ForegroundColor Yellow
     } else {
         try {
             & "$exportScript"
@@ -804,14 +821,14 @@ if (-not $SkipDocker) {
     $rebuildNeeded = Check-DockerRebuildNeeded
     Write-Host ""
 
-    # Step 3: Build Docker image (only after containers are stopped)
-    Write-Host "Building Docker image 'trading-platform:latest'..." -ForegroundColor DarkGray
+    # Step 3: Build Docker image (only if rebuild is needed)
     $dockerfile = Join-Path $root "docker\Dockerfile"
     if (-not (Test-Path $dockerfile)) {
         $errorMsg = "Dockerfile not found at $dockerfile"
         $script:Errors += $errorMsg
         Write-Host "❌ $errorMsg" -ForegroundColor Red
-    } else {
+    } elseif ($rebuildNeeded) {
+        Write-Host "Building Docker image 'trading-platform:latest' (rebuild needed)..." -ForegroundColor DarkGray
         if ($DryRun) {
             Write-Host "   [DRY-RUN] Would run: docker build -t trading-platform:latest -f `"$dockerfile`" `"$root`"" -ForegroundColor Yellow
         } else {
@@ -824,6 +841,8 @@ if (-not $SkipDocker) {
                 Write-Host "❌ $errorMsg" -ForegroundColor Red
             }
         }
+    } else {
+        Write-Host "Skipping Docker image build (no changes detected, using existing image)..." -ForegroundColor Green
     }
     Write-Host ""
 

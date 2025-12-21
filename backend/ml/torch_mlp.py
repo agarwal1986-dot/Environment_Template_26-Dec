@@ -12,7 +12,7 @@ class ScorerMLP(nn.Module):
     Output: single logit (we'll sigmoid at inference to get probability)
     """
 
-    def __init__(self, in_dim: int = 80, hidden: int = 128):
+    def __init__(self, in_dim: int = 80, hidden: int = 128) -> None:
         super().__init__()
         self.net = nn.Sequential(nn.Linear(in_dim, hidden), nn.ReLU(), nn.Linear(hidden, 1))
 

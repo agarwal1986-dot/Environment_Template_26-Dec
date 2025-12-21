@@ -1,28 +1,28 @@
-
 import torch
 import torch.nn as nn
 
+
 class TimeMixMLP(nn.Module):
-    def __init__(self, length: int, channels: int, hidden: int):
+    def __init__(self, length: int, channels: int, hidden: int) -> None:
         super().__init__()
         self.fc = nn.Sequential(nn.Linear(length * channels, hidden), nn.ReLU(), nn.Linear(hidden, channels))
         self.length = length
         self.channels = channels
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        b, l, c = x.shape
-        assert l == self.length and c == self.channels
-        y = self.fc(x.reshape(b, l*c))
+        b, seq_len, c = x.shape
+        assert seq_len == self.length and c == self.channels
+        y = self.fc(x.reshape(b, seq_len * c))
         return y
 
 class FeatureMixMLP(nn.Module):
-    def __init__(self, channels: int, hidden: int):
+    def __init__(self, channels: int, hidden: int) -> None:
         super().__init__()
         self.fc = nn.Sequential(nn.Linear(channels, hidden), nn.ReLU(), nn.Linear(hidden, channels))
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.fc(x.mean(dim=1))
 
 class TSMixer(nn.Module):
-    def __init__(self, length: int, channels: int, hidden: int = 128, horizon: int = 10, blocks: int = 2):
+    def __init__(self, length: int, channels: int, hidden: int = 128, horizon: int = 10, blocks: int = 2) -> None:
         super().__init__()
         self.blocks = nn.ModuleList([
             nn.Sequential(TimeMixMLP(length, channels, hidden), nn.ReLU(), FeatureMixMLP(channels, hidden), nn.ReLU())

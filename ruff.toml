@@ -3,7 +3,7 @@ target-version = "py311"
 
 [lint]
 select = ["E","F","I","B","UP","SIM","N","Q","C4","ANN"]
-ignore = ["E501"]
+ignore = ["E501", "N999", "ANN101"]  # N999: Invalid module name (false positive), ANN101: Missing self type (common in PyTorch)
 
 [format]
 quote-style = "double"
@@ -11,6 +11,6 @@ indent-style = "space"
 docstring-code-format = true
 docstring-code-line-length = 120
 
-[isort]
+[lint.isort]
 known-first-party = ["backend"]
 combine-as-imports = true

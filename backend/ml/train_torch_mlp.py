@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from .torch_mlp import ScorerMLP, save_scorer
 
 
-def load_data_or_synthetic(csv_path: str | None, n: int = 5000, in_dim: int = 80):
+def load_data_or_synthetic(csv_path: str | None, n: int = 5000, in_dim: int = 80) -> tuple[torch.Tensor, torch.Tensor]:
     if csv_path and os.path.isfile(csv_path):
         import pandas as pd
 
@@ -34,8 +34,8 @@ def load_data_or_synthetic(csv_path: str | None, n: int = 5000, in_dim: int = 80
     return torch.from_numpy(features), torch.from_numpy(labels)
 
 
-def train(model: ScorerMLP, X: torch.Tensor, y: torch.Tensor, epochs: int = 5, batch: int = 256, lr: float = 1e-3):
-    ds = TensorDataset(X, y)
+def train(model: ScorerMLP, x: torch.Tensor, y: torch.Tensor, epochs: int = 5, batch: int = 256, lr: float = 1e-3) -> None:
+    ds = TensorDataset(x, y)
     dl = DataLoader(ds, batch_size=batch, shuffle=True, drop_last=False)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.BCEWithLogitsLoss()
@@ -63,7 +63,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    X, y = load_data_or_synthetic(args.csv, in_dim=args.in_dim)
+    x, y = load_data_or_synthetic(args.csv, in_dim=args.in_dim)
     model = ScorerMLP(in_dim=args.in_dim, hidden=args.hidden)
-    train(model, X, y, epochs=args.epochs)
+    train(model, x, y, epochs=args.epochs)
     save_scorer(model, args.out)

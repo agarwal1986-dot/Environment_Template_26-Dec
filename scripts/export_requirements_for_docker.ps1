@@ -69,29 +69,73 @@ if (-not (Get-Command poetry -ErrorAction SilentlyContinue)) {
 }
 
 # 2) Create export folder (temporary, not versioned)
-New-Item -ItemType Directory -Force -Path $ExportDir | Out-Null
+# Use -Force to avoid errors if it exists, but don't recreate if it already exists
+if (-not (Test-Path $ExportDir)) {
+    New-Item -ItemType Directory -Path $ExportDir | Out-Null
+}
 
-# 3) Export each group (mirrors your single requirements file + pyproject groups)
-poetry export -f requirements.txt --without-hashes                      -o (Join-Path $ExportDir "base.txt")
-poetry export -f requirements.txt --without-hashes --with api           -o (Join-Path $ExportDir "api.txt")
-poetry export -f requirements.txt --without-hashes --with db            -o (Join-Path $ExportDir "db-postgres.txt")
-poetry export -f requirements.txt --without-hashes --with vector        -o (Join-Path $ExportDir "vector.txt")
-poetry export -f requirements.txt --without-hashes --with ml            -o (Join-Path $ExportDir "ml-light.txt")
-poetry export -f requirements.txt --without-hashes --with dev           -o (Join-Path $ExportDir "dev.txt")
+# 2.5) Check if export is needed (only regenerate if pyproject.toml or poetry.lock changed)
+$pyprojectFile = "pyproject.toml"
+$lockFile = "poetry.lock"
+$lastExportFile = Join-Path $ExportDir ".last_export_hash"
 
-# 4) Optional extras (Streamlit)
-try {
-    poetry export -f requirements.txt --without-hashes --extras extras-streamlit -o (Join-Path $ExportDir "extras-streamlit.txt")
-} catch {
-    Write-Host "No extras exported (streamlit is optional)."
+$needsExport = $true
+if (Test-Path $lastExportFile) {
+    $currentHash = ""
+    if (Test-Path $pyprojectFile) {
+        $currentHash += (Get-FileHash $pyprojectFile -Algorithm SHA256).Hash
+    }
+    if (Test-Path $lockFile) {
+        $currentHash += (Get-FileHash $lockFile -Algorithm SHA256).Hash
+    }
+    $lastHash = Get-Content $lastExportFile -ErrorAction SilentlyContinue
+    if ($currentHash -eq $lastHash) {
+        $needsExport = $false
+        Write-Host "✅ Requirements files are up-to-date (skipping export)" -ForegroundColor Green
+    }
+}
+
+# 3) Export each group (only if needed)
+if ($needsExport) {
+    Write-Host "Exporting requirements (dependencies changed)..." -ForegroundColor Yellow
+    poetry export -f requirements.txt --without-hashes                      -o (Join-Path $ExportDir "base.txt")
+    poetry export -f requirements.txt --without-hashes --with api           -o (Join-Path $ExportDir "api.txt")
+    poetry export -f requirements.txt --without-hashes --with db            -o (Join-Path $ExportDir "db-postgres.txt")
+    poetry export -f requirements.txt --without-hashes --with vector        -o (Join-Path $ExportDir "vector.txt")
+    poetry export -f requirements.txt --without-hashes --with ml            -o (Join-Path $ExportDir "ml-light.txt")
+    poetry export -f requirements.txt --without-hashes --with dev           -o (Join-Path $ExportDir "dev.txt")
+
+    # 4) Optional extras (Streamlit)
+    try {
+        poetry export -f requirements.txt --without-hashes --extras extras-streamlit -o (Join-Path $ExportDir "extras-streamlit.txt")
+    } catch {
+        Write-Host "No extras exported (streamlit is optional)."
+    }
+
+    # Save hash for next time (after all exports complete)
+    $currentHash = ""
+    if (Test-Path $pyprojectFile) {
+        $currentHash += (Get-FileHash $pyprojectFile -Algorithm SHA256).Hash
+    }
+    if (Test-Path $lockFile) {
+        $currentHash += (Get-FileHash $lockFile -Algorithm SHA256).Hash
+    }
+    Set-Content -Path $lastExportFile -Value $currentHash -NoNewline
+} else {
+    Write-Host "   (Using existing exported files)" -ForegroundColor Gray
 }
 
 # 5) Broker SDKs file (user-controlled; uncomment lines when ready)
+# Only regenerate if it doesn't exist or if requirements were regenerated
 $BrokerFile = Join-Path $ExportDir "broker-mstock.txt"
-Set-Content -Path $BrokerFile -Value $RequirementsNote -Encoding UTF8
+if ($needsExport -or -not (Test-Path $BrokerFile)) {
+    Set-Content -Path $BrokerFile -Value $RequirementsNote -Encoding UTF8
+}
 
-# 6) Combine into one 'all.txt' used by Docker
-$AllContent = @"
+# 6) Combine into one 'all.txt' used by Docker (only regenerate if requirements changed)
+# This preserves file timestamps when nothing changed, allowing Docker cache to work
+if ($needsExport) {
+    $AllContent = @"
 -r base.txt
 -r api.txt
 -r db-postgres.txt
@@ -100,7 +144,8 @@ $AllContent = @"
 -r dev.txt
 -r broker-mstock.txt
 "@
-Set-Content -Path (Join-Path $ExportDir "all.txt") -Value $AllContent -Encoding ASCII
+    Set-Content -Path (Join-Path $ExportDir "all.txt") -Value $AllContent -Encoding ASCII
+}
 
 Write-Host "✅ Export complete → $ExportDir"
 Write-Host "   Files:"
