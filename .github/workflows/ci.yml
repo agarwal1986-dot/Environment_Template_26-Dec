@@ -33,5 +33,9 @@ jobs:
       - name: Tests (pytest)
         run: pytest -q || true
 
-      - name: Docker Build
-        run: docker build -f docker/Dockerfile -t trading-platform:ci .
+      - name: Docker Build (CPU-only for CI)
+        run: |
+          # Clean up Docker to free space (CUDA packages are very large)
+          docker system prune -f || true
+          # Build with CPU-only PyTorch to save space on GitHub Actions
+          docker build -f docker/Dockerfile --build-arg INSTALL_TORCH=1 -t trading-platform:ci .

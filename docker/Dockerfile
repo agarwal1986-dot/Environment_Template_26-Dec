@@ -23,16 +23,17 @@
 #   6. Sets default command to run FastAPI with uvicorn
 #
 # BUILD ARGUMENTS:
-#   INSTALL_TORCH: PyTorch installation mode (default: "1" for CPU-only)
+#   INSTALL_TORCH: PyTorch installation mode (default: "cuda12.1" for desktop, "1" for CI)
 #     Options:
 #       - "0": Skip PyTorch (use from requirements if present)
-#       - "1": Install CPU-only version (2.9.1+cpu) - DEFAULT, smaller image
+#       - "1": Install CPU-only version (2.9.1+cpu) - Smaller image, used in CI
 #       - "cuda" or "cuda12.1": Install CUDA 12.1 version (2.5.1+cu121) - requires NVIDIA GPU
 #       - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
 #     - Used for ML model inference (scorer.pt)
 #     - Overrides torch from exported requirements
 #     - NumPy 2.0.0 is already in requirements (ml-light.txt), installed automatically
 #     - For CUDA: Requires nvidia-docker runtime and compatible GPU
+#     - Note: CI builds use INSTALL_TORCH=1 (CPU-only) to save disk space on GitHub Actions
 #
 # VERSION ALIGNMENT:
 #   - NumPy: 2.0.0 (pinned in pyproject.toml and Dockerfile)
