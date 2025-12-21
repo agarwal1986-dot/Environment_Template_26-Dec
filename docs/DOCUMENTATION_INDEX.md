@@ -127,7 +127,48 @@ This document explains what each documentation file is for and when to use it.
 
 ---
 
-### 7. `docs/ML_SCRIPTS_SEQUENCE.md`
+### 7. `docs/WSL2_GPU_SETUP.md`
+**Purpose:** Complete guide for setting up WSL2 GPU passthrough on Windows
+**When to use:**
+- Configuring GPU access in WSL2
+- Troubleshooting GPU passthrough issues
+- Enabling NVIDIA GPU in Docker containers
+- Verifying GPU availability
+
+**Contains:**
+- Step-by-step WSL2 GPU setup
+- NVIDIA driver installation
+- Docker Desktop configuration
+- Verification steps
+- Troubleshooting guide
+
+**Who uses it:** Developers setting up GPU on Windows with WSL2
+
+---
+
+### 8. `docs/CPU_VS_GPU_TRADEOFFS.md`
+**Purpose:** Comprehensive CPU vs GPU performance analysis and decision guide
+**When to use:**
+- Deciding between CPU and GPU for deployment
+- Understanding performance trade-offs
+- Evaluating real-time signal generation performance
+- Planning hardware requirements
+- Analyzing latency and throughput
+
+**Contains:**
+- Real-time signal generation performance breakdown
+- Orders per second capability analysis
+- Hot/Cold architecture impact
+- Training performance comparison
+- Cost-benefit analysis
+- Decision matrix and recommendations
+- Performance benchmarks
+
+**Who uses it:** Architects, DevOps, developers making hardware decisions
+
+---
+
+### 9. `docs/ML_SCRIPTS_SEQUENCE.md`
 **Purpose:** Guide for training and evaluating ML models
 **When to use:**
 - Training ScorerMLP or TSMixer models
@@ -154,7 +195,7 @@ This document explains what each documentation file is for and when to use it.
 
 ## 🛠️ Utility & Reference Guides
 
-### 8. `docs/git_guide.txt`
+### 10. `docs/git_guide.txt`
 **Purpose:** Comprehensive Git command reference
 **When to use:**
 - Learning Git commands
@@ -173,7 +214,7 @@ This document explains what each documentation file is for and when to use it.
 
 ---
 
-### 9. `docs/Maintanance Activies.txt`
+### 11. `docs/Maintanance Activies.txt`
 **Purpose:** Regular maintenance checklist
 **When to use:**
 - Weekly/monthly maintenance reviews
@@ -194,7 +235,7 @@ This document explains what each documentation file is for and when to use it.
 
 ## 📝 Script Documentation
 
-### 10. `docs/driver.ps1`, `docs/driver.sh`, `docs/driver.bat`
+### 12. `docs/driver.ps1`, `docs/driver.sh`, `docs/driver.bat`
 **Purpose:** One-click setup scripts (see README.md for details)
 **When to use:**
 - Initial project setup
@@ -233,6 +274,8 @@ This document explains what each documentation file is for and when to use it.
 | Plan development tasks | `docs/Day_By_Day_Development_Plan.md` |
 | Install on Windows | `docs/MASTER_SETUP_GUIDE.txt` |
 | Set up GPU/CUDA | `docs/CUDA_SETUP.md` |
+| Set up WSL2 GPU | `docs/WSL2_GPU_SETUP.md` |
+| Decide CPU vs GPU | `docs/CPU_VS_GPU_TRADEOFFS.md` |
 | Update dependencies | `docs/VERSION_ALIGNMENT.md` |
 | Train/evaluate ML models | `docs/ML_SCRIPTS_SEQUENCE.md` |
 | Learn Git commands | `docs/git_guide.txt` |
@@ -270,5 +313,5 @@ This document explains what each documentation file is for and when to use it.
 ---
 
 ## Last Updated
-2025-01-27 - Created documentation index
+2025-01-27 - Added CPU vs GPU trade-offs guide and WSL2 GPU setup guide
 
