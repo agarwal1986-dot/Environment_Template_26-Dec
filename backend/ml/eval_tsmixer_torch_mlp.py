@@ -53,9 +53,49 @@
 #     - Script will skip TSMixer evaluation and only evaluate MLP
 #     - Train TSMixer first: python backend/ml/train_tsmixer.py
 #
-# NOTE:
+# EVALUATION METRICS EXPLANATION:
+#
+# ScorerMLP (Binary Classification) Metrics:
+#   - Accuracy: Percentage of correct predictions (0.0 to 1.0)
+#     * >0.60 (60%+) = Acceptable
+#     * >0.70 (70%+) = Good
+#     * >0.80 (80%+) = Excellent
+#     * 0.50 = Random guessing baseline
+#
+#   - ROC-AUC: Area Under ROC Curve - measures class separation (0.0 to 1.0)
+#     * 0.50 = Random guessing (no separation)
+#     * >0.70 = Good separation
+#     * >0.80 = Excellent separation
+#     * 1.00 = Perfect separation
+#
+# TSMixer (Time Series Forecasting) Metrics:
+#   - MSE (Mean Squared Error): Average of squared differences
+#     * Formula: mean((predicted - actual)²)
+#     * Lower is better (0 = perfect)
+#     * Penalizes large errors more than small ones
+#
+#   - MAE (Mean Absolute Error): Average of absolute differences
+#     * Formula: mean(|predicted - actual|)
+#     * Lower is better (0 = perfect)
+#     * Easier to interpret than MSE (same units as target)
+#
+#   - RMSE (Root Mean Squared Error): Square root of MSE
+#     * Formula: √MSE
+#     * Lower is better (0 = perfect)
+#     * Same units as target variable
+#     * More sensitive to outliers than MAE
+#
+# IMPORTANT NOTE:
 #   This script uses fake/random validation data for demonstration.
-#   Replace validation data with real datasets for actual evaluation.
+#   Metrics will be poor (worse than random) because:
+#   - Model wasn't trained on this random data
+#   - Random data has no patterns to learn
+#   - This is expected behavior for demonstration purposes
+#
+#   For real evaluation:
+#   - Replace validation data with real trading datasets
+#   - Train models on real historical data first
+#   - Then metrics will reflect actual model performance
 # ============================================================================
 
 import os

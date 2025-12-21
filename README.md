@@ -1684,6 +1684,80 @@ poetry run python backend/ml/train_tsmixer.py
 - Can predict future price movements based on historical OHLCV data
 - See `backend/ml/tsmixer.py` for architecture details
 
+#### Model Evaluation
+
+After training both models, evaluate them using the combined evaluation script:
+
+```powershell
+poetry run python backend/ml/eval_tsmixer_torch_mlp.py
+```
+
+**Evaluation Metrics Explained:**
+
+**ScorerMLP (Binary Classification) Metrics:**
+
+- **Accuracy**: Percentage of correct predictions (0.0 to 1.0)
+  - `>0.60 (60%+)` = Acceptable performance
+  - `>0.70 (70%+)` = Good performance
+  - `>0.80 (80%+)` = Excellent performance
+  - `0.50` = Random guessing baseline (worse than this means model is broken)
+
+- **ROC-AUC**: Area Under ROC Curve - measures how well model separates positive/negative classes (0.0 to 1.0)
+  - `0.50` = Random guessing (no class separation)
+  - `>0.70` = Good class separation
+  - `>0.80` = Excellent class separation
+  - `1.00` = Perfect separation
+
+**TSMixer (Time Series Forecasting) Metrics:**
+
+- **MSE (Mean Squared Error)**: Average of squared differences between predictions and actual values
+  - Formula: `mean((predicted - actual)²)`
+  - Lower is better (0 = perfect predictions)
+  - Penalizes large errors more than small ones
+  - Units: squared units of target variable
+
+- **MAE (Mean Absolute Error)**: Average of absolute differences
+  - Formula: `mean(|predicted - actual|)`
+  - Lower is better (0 = perfect predictions)
+  - Easier to interpret than MSE (same units as target variable)
+  - Less sensitive to outliers than MSE
+
+- **RMSE (Root Mean Squared Error)**: Square root of MSE
+  - Formula: `√MSE`
+  - Lower is better (0 = perfect predictions)
+  - Same units as target variable (easier to interpret than MSE)
+  - More sensitive to outliers than MAE
+
+**Important Note on Evaluation Results:**
+
+The evaluation script uses **synthetic/random validation data** for demonstration purposes. This means:
+
+- Metrics will appear poor (worse than random) because:
+  - Model wasn't trained on this random data
+  - Random data has no patterns to learn
+  - This is **expected behavior** for demonstration
+
+- For real evaluation:
+  - Replace validation data with real trading datasets
+  - Train models on real historical data first
+  - Then metrics will reflect actual model performance
+
+**Example Output Interpretation:**
+
+```
+[OK] ScorerMLP: Accuracy=0.4700, ROC-AUC=0.4847
+[OK] TSMixer: MSE=1.3286, MAE=0.9128, RMSE=1.1527
+```
+
+With random data:
+- ScorerMLP accuracy <50% = Worse than random (expected with random data)
+- ROC-AUC <0.50 = Worse than random (expected with random data)
+- TSMixer metrics are just error magnitudes (no baseline comparison)
+
+With real data:
+- ScorerMLP should achieve >60% accuracy and >0.70 ROC-AUC for useful predictions
+- TSMixer metrics should be compared to baseline (e.g., naive forecast or historical average)
+
 #### Feature Engineering
 
 Before training or scoring, you need to convert raw OHLCV data to 80 features:
