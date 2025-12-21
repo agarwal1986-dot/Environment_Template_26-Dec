@@ -32,7 +32,7 @@
 # REQUIREMENTS:
 #   - Virtual environment activated (or use Poetry)
 #   - PyTorch installed (torch)
-#   - NumPy installed (numpy==1.26.4)
+#   - NumPy installed (numpy==2.0.0)
 #   - scikit-learn installed (for metrics)
 #   - Model files:
 #     * models/scorer.pt (MLP model)
@@ -40,7 +40,7 @@
 #
 # TROUBLESHOOTING:
 #   If you get "ImportError: cannot import name randbits" from NumPy:
-#     1. Reinstall NumPy: pip uninstall numpy -y && pip install numpy==1.26.4
+#     1. Reinstall NumPy: pip uninstall numpy -y && pip install numpy==2.0.0
 #     2. Or reinstall all ML dependencies: poetry install --with ml
 #     3. Or recreate venv: Remove .venv and run driver.bat again
 #

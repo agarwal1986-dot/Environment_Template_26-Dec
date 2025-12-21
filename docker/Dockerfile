@@ -31,11 +31,11 @@
 #       - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
 #     - Used for ML model inference (scorer.pt)
 #     - Overrides torch from exported requirements
-#     - NumPy is pinned to 1.26.4 BEFORE any package installation
+#     - NumPy is pinned to 2.0.0 BEFORE any package installation
 #     - For CUDA: Requires nvidia-docker runtime and compatible GPU
 #
 # VERSION ALIGNMENT:
-#   - NumPy: 1.26.4 (pinned in pyproject.toml and Dockerfile)
+#   - NumPy: 2.0.0 (pinned in pyproject.toml and Dockerfile)
 #   - PyTorch: 2.9.1 (from exported requirements, or 2.9.1+cpu if INSTALL_TORCH=1)
 #   - PyTorch CUDA: 2.5.1+cu121 or 2.5.1+cu118 (latest available CUDA versions)
 #   - All versions match between pyproject.toml and exported build_requirements/
@@ -86,10 +86,10 @@ COPY build_requirements /app/requirements
 # Upgrade pip
 RUN pip install --upgrade pip
 
-# Pin NumPy to 1.26.4 FIRST (compatible with torch 2.9.1 on Python 3.11)
+# Pin NumPy to 2.0.0 FIRST (fixes Windows compatibility, compatible with torch 2.9.1)
 # This ensures NumPy is installed before any packages that depend on it
 # CRITICAL: NumPy must be installed first to prevent compatibility issues
-RUN pip install --no-cache-dir --upgrade --force-reinstall "numpy==1.26.4"
+RUN pip install --no-cache-dir --upgrade --force-reinstall "numpy==2.0.0"
 
 # Install all requirements (includes torch 2.9.1 from exported requirements)
 # This installs all dependencies from Poetry-exported requirements

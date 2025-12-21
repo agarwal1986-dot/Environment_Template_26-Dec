@@ -12,12 +12,12 @@ This document ensures all dependency versions are aligned across:
 ## Critical Dependencies
 
 ### NumPy
-- **Version**: `1.26.4`
+- **Version**: `2.0.0`
 - **Location**:
-  - `pyproject.toml` line 100: `numpy = "1.26.4"`
-  - `docker/Dockerfile` line 75: Pinned before package installation
+  - `pyproject.toml` line 101: `numpy = "2.0.0"`
+  - `docker/Dockerfile` line 92: Pinned before package installation
   - `build_requirements/ml-light.txt`: Exported from Poetry
-- **Why**: Compatible with PyTorch 2.9.1 and Python 3.11
+- **Why**: Fixes Windows compatibility issue (secrets module shadowing), compatible with PyTorch 2.9.1
 - **Installation Order**: MUST be installed BEFORE PyTorch in Dockerfile
 
 ### PyTorch
@@ -44,7 +44,7 @@ This document ensures all dependency versions are aligned across:
 3. `build_requirements/` is **NOT** committed to Git (in `.gitignore`)
 
 ### Docker Build Process
-1. NumPy 1.26.4 is pinned FIRST (before any other packages)
+1. NumPy 2.0.0 is pinned FIRST (before any other packages)
 2. All requirements installed from `build_requirements/all.txt`
 3. Optional PyTorch CPU-only override if `INSTALL_TORCH=1`
 
@@ -67,10 +67,11 @@ When updating dependencies, ensure:
 ## Common Issues
 
 ### NumPy Import Error: "cannot import name randbits"
-**Cause**: NumPy binary incompatibility or corrupted installation
+**Cause**: NumPy binary incompatibility, corrupted installation, or local `secrets/` directory shadowing Python's built-in `secrets` module
 **Fix**:
-1. Reinstall NumPy: `pip uninstall numpy -y && pip install numpy==1.26.4`
-2. Or recreate venv: Remove `.venv` and run `driver.bat`
+1. Remove `secrets/__init__.py` if it exists (it shadows Python's built-in secrets module)
+2. Reinstall NumPy: `pip uninstall numpy -y && pip install numpy==2.0.0`
+3. Or recreate venv: Remove `.venv` and run `driver.bat`
 
 ### PyTorch Version Mismatch
 **Cause**: Dockerfile using old version (2.2.1) vs exported requirements (2.9.1)
@@ -93,5 +94,5 @@ When updating dependencies, ensure:
 ---
 
 ## Last Updated
-2025-01-27 - Aligned NumPy 1.26.4 and PyTorch 2.9.1 across all files
+2025-01-27 - Updated NumPy to 2.0.0 (fixes Windows compatibility), aligned with PyTorch 2.9.1 across all files
 

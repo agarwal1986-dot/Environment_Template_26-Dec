@@ -614,7 +614,7 @@ function Check-DockerRebuildNeeded {
 # ============================================================================
 
 # Step 1: Check required tools
-Write-Host "[1/7] Checking required tools..." -ForegroundColor Cyan
+Write-Host "[1/8] Checking required tools..." -ForegroundColor Cyan
 $allToolsPresent = $true
 $allToolsPresent = (Check-Command git "Install Git from https://git-scm.com/") -and $allToolsPresent
 $allToolsPresent = (Check-Command python "Install Python 3.11+ from https://www.python.org/downloads/") -and $allToolsPresent
@@ -691,18 +691,32 @@ if (-not (Get-Command poetry -ErrorAction SilentlyContinue)) {
 
 Write-Host ""
 
-# Step 2: Install Poetry groups
-Write-Host "[2/7] Installing Poetry dependency groups (api, db, vector, ml, dev)..." -ForegroundColor Cyan
+# Step 2: Update Poetry lock file (if pyproject.toml changed)
+Write-Host "[2/8] Updating Poetry lock file..." -ForegroundColor Cyan
+if ($DryRun) {
+    Write-Host "   [DRY-RUN] Would run: poetry lock" -ForegroundColor Yellow
+} else {
+    try {
+        poetry lock 2>&1 | Out-Null
+        Write-Host "✅ Poetry lock file updated." -ForegroundColor Green
+    } catch {
+        Write-Host "⚠️  Poetry lock update had warnings (continuing anyway)..." -ForegroundColor Yellow
+    }
+}
+Write-Host ""
+
+# Step 3: Install Poetry groups
+Write-Host "[3/8] Installing Poetry dependency groups (api, db, vector, ml, dev)..." -ForegroundColor Cyan
 if ($DryRun) {
     Write-Host "   [DRY-RUN] Would run: poetry install --with api,db,vector,ml,dev" -ForegroundColor Yellow
 } else {
-poetry install --with api,db,vector,ml,dev
+    poetry install --with api,db,vector,ml,dev
     Write-Host "✅ Poetry dependencies installed." -ForegroundColor Green
 }
 Write-Host ""
 
-# Step 3: Export pip requirement files
-Write-Host "[3/7] Exporting pip requirement files from Poetry for Docker builds..." -ForegroundColor Cyan
+# Step 4: Export pip requirement files
+Write-Host "[4/8] Exporting pip requirement files from Poetry for Docker builds..." -ForegroundColor Cyan
 $exportScript = Join-Path $root "scripts\export_requirements_for_docker.ps1"
 if (-not (Test-Path $exportScript)) {
     $errorMsg = "Export script not found at $exportScript"
@@ -724,8 +738,8 @@ if (-not (Test-Path $exportScript)) {
 }
 Write-Host ""
 
-# Step 4: Validate .env and secrets
-Write-Host "[4/7] Validating .env and secrets configuration..." -ForegroundColor Cyan
+# Step 5: Validate .env and secrets
+Write-Host "[5/8] Validating .env and secrets configuration..." -ForegroundColor Cyan
 $envValid = Validate-EnvFile
 $secretsValid = Validate-Secrets
 if (-not $envValid -or -not $secretsValid) {
@@ -735,12 +749,12 @@ if (-not $envValid -or -not $secretsValid) {
 }
 Write-Host ""
 
-# Step 5: Docker operations (if not skipped)
+# Step 6: Docker operations (if not skipped)
 if (-not $SkipDocker) {
     if ($DryRun) {
-        Write-Host "[5/7] Docker operations (DRY-RUN - no actual Docker commands will execute)..." -ForegroundColor Yellow
+        Write-Host "[6/8] Docker operations (DRY-RUN - no actual Docker commands will execute)..." -ForegroundColor Yellow
     } else {
-        Write-Host "[5/7] Managing Docker services..." -ForegroundColor Cyan
+        Write-Host "[6/8] Managing Docker services..." -ForegroundColor Cyan
     }
 
     # Step 1: Clean shutdown - Stop all containers first
@@ -827,7 +841,7 @@ if (-not $SkipDocker) {
 
     # Health checks (skip in dry-run mode since services aren't actually started)
     if (-not $DryRun) {
-        Write-Host "[6/7] Performing health checks on Docker services..." -ForegroundColor Cyan
+        Write-Host "[7/8] Performing health checks on Docker services..." -ForegroundColor Cyan
         $apiPort = (Get-Content (Join-Path $root ".env") | Select-String "^API_PORT=").Line.Split('=')[1].Trim()
         $postgresUser = (Get-Content (Join-Path $root ".env") | Select-String "^POSTGRES_USER=").Line.Split('=')[1].Trim()
         $postgresDb = (Get-Content (Join-Path $root ".env") | Select-String "^POSTGRES_DB=").Line.Split('=')[1].Trim()
@@ -860,16 +874,16 @@ if (-not $SkipDocker) {
         }
         Write-Host ""
     } else {
-        Write-Host "[6/7] Health checks skipped in dry-run mode (services not started)" -ForegroundColor Yellow
+        Write-Host "[7/8] Health checks skipped in dry-run mode (services not started)" -ForegroundColor Yellow
         Write-Host ""
     }
 } else {
-    Write-Host "[5/7] Skipping Docker operations as -SkipDocker was specified." -ForegroundColor Yellow
+    Write-Host "[6/8] Skipping Docker operations as -SkipDocker was specified." -ForegroundColor Yellow
     Write-Host ""
 }
 
 # Step 7: Final summary and error reporting
-Write-Host "[7/7] Setup Complete!" -ForegroundColor Green
+Write-Host "[8/8] Setup Complete!" -ForegroundColor Green
 Write-Host ""
 
 # Report warnings

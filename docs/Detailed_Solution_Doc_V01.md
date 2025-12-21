@@ -1478,7 +1478,7 @@ GET    /history             # Order history
 | Component | Technology | Version | Purpose |
 |-----------|-----------|---------|---------|
 | ML Framework | PyTorch | 2.2.1 | Neural networks (optional) |
-| Data Processing | NumPy | 1.26.4 | Numerical operations |
+| Data Processing | NumPy | 2.0.0 | Numerical operations |
 | Data Analysis | Pandas | 2.3.3 | Data manipulation |
 | ML Utilities | scikit-learn | 1.8.0 | ML tools |
 | Embeddings | sentence-transformers | 3.0.1 | Vector embeddings |

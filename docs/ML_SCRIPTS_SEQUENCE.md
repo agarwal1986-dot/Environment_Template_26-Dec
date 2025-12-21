@@ -212,9 +212,11 @@ If evaluation script reports missing models:
 
 ### Import Errors
 If you get `ImportError: cannot import name randbits`:
+1. **First, check for `secrets/__init__.py`** - Remove it if it exists (it shadows Python's built-in `secrets` module)
+2. Then reinstall NumPy:
 ```powershell
 pip uninstall numpy -y
-pip install numpy==1.26.4
+pip install numpy==2.0.0
 ```
 
 ### Module Not Found
