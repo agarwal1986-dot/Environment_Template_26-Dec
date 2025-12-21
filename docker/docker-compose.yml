@@ -52,10 +52,12 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       args:
-        INSTALL_TORCH: "1"  # Options: "0" (skip), "1" (CPU - TEMP: GPU not configured), "cuda12.1" (CUDA 12.1), "cuda11.8" (CUDA 11.8)
+        INSTALL_TORCH: "cuda12.1"  # Options: "0" (skip), "1" (CPU), "cuda12.1" (CUDA 12.1), "cuda11.8" (CUDA 11.8)
     image: trading-platform:latest
     container_name: api
-    # GPU support disabled - enable when WSL2 GPU passthrough is configured
+    # GPU support - commented out until WSL2 GPU passthrough is configured
+    # PyTorch will automatically fall back to CPU mode if GPU is not available
+    # To enable GPU: Uncomment the deploy section below and configure WSL2 GPU passthrough
     # deploy:
     #   resources:
     #     reservations:
@@ -82,7 +84,8 @@ services:
       LOG_LEVEL: info
       SCORER_MODEL_PATH: /app/models/scorer.pt
       PYTHONPATH: /app
-      # CUDA environment variables (disabled - enable when GPU is configured)
+      # CUDA environment variables (commented out - GPU not configured yet)
+      # Uncomment when WSL2 GPU passthrough is configured:
       # NVIDIA_VISIBLE_DEVICES: all
       # NVIDIA_DRIVER_CAPABILITIES: compute,utility
     ports:

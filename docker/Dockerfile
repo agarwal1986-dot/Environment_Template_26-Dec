@@ -111,10 +111,10 @@ RUN pip install --no-cache-dir -r /app/requirements/all.txt
 #   - "cuda": Alias for cuda12.1
 #   - "cuda11.8": Install CUDA 11.8 version (2.5.1+cu118) - requires NVIDIA GPU
 #
-# Default: INSTALL_TORCH=1 (CPU-only - matches docker-compose.yml)
-# Change to "cuda12.1" or "cuda11.8" for GPU when ready
+# Default: INSTALL_TORCH=cuda12.1 (CUDA - matches docker-compose.yml)
+# Change to "1" for CPU-only, "cuda11.8" for older GPUs
 # Note: CUDA versions use 2.5.1 (latest available), CPU uses 2.9.1
-ARG INSTALL_TORCH=1
+ARG INSTALL_TORCH=cuda12.1
 # ARG INSTALL_TORCH=cuda
 # ARG INSTALL_TORCH=cuda11.8
 
