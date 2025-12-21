@@ -28,7 +28,7 @@ jobs:
         run: ruff check .
 
       - name: Type check (mypy)
-        run: mypy backend
+        run: mypy backend --explicit-package-bases
 
       - name: Tests (pytest)
         run: pytest -q || true
