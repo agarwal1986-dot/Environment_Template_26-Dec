@@ -28,7 +28,7 @@ TORCH_AVAILABLE = False
 
 try:
     # Import Torch only if present (do NOT crash the API if missing)
-    import torch  # type: ignore
+    import torch
 
     from backend.ml.torch_mlp import load_scorer
 

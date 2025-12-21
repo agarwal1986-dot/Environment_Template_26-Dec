@@ -247,12 +247,12 @@ if __name__ == "__main__":
         x_val_mlp = torch.randn(100, 80)  # 100 samples, 80 features
         y_val_mlp = torch.randint(0, 2, (100,)).float()  # binary labels
 
-        mlp_results = evaluate_mlp(mlp_model_path, x_val_mlp, y_val_mlp)
+        mlp_results: dict[str, float] | None = evaluate_mlp(mlp_model_path, x_val_mlp, y_val_mlp)
     else:
         print(f"\n[WARNING] MLP model not found at {mlp_model_path}")
         print("   Skipping MLP evaluation.")
         print("   Train MLP first: python backend/ml/train_torch_mlp.py")
-        mlp_results = None
+        mlp_results: dict[str, float] | None = None
 
     # ========================================================================
     # TSMixer Evaluation (Time Series Forecasting)
@@ -270,12 +270,12 @@ if __name__ == "__main__":
         )
         y_val_tsmixer = torch.from_numpy(rng.normal(0, 1, size=(n_val, tsmixer_config["horizon"])).astype("float32"))
 
-        tsmixer_results = evaluate_tsmixer(tsmixer_model_path, x_val_tsmixer, y_val_tsmixer, **tsmixer_config)
+        tsmixer_results: dict[str, float] | None = evaluate_tsmixer(tsmixer_model_path, x_val_tsmixer, y_val_tsmixer, **tsmixer_config)
     else:
         print(f"\n[WARNING] TSMixer model not found at {tsmixer_model_path}")
         print("   Skipping TSMixer evaluation.")
         print("   Train TSMixer first: python backend/ml/train_tsmixer.py")
-        tsmixer_results = None
+        tsmixer_results: dict[str, float] | None = None
 
     # ========================================================================
     # Summary
