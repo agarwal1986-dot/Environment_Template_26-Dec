@@ -941,6 +941,13 @@ Typical daily workflow:
     git push origin <Branch Name>                      # Push to remote <
     git push origin main                      # Push to remote <
 
+    new branch
+    Summary of commands:
+        git status - Check current state
+        git checkout -b Env_Elevation_Schema_01 - Create and switch to new branch
+        git branch - Verify you're on the new branch
+        git push -u origin Env_Elevation_Schema_01 - Push to remote (optional)
+
 18.2. Feature Branch Workflow
 
 Create feature branch:
