@@ -39,6 +39,7 @@ jobs:
       - name: Generate requirements files for Docker
         run: |
           pip install poetry
+          poetry self add poetry-plugin-export
           bash scripts/setup/export_requirements_for_docker.sh
 
       - name: Docker Build (CPU-only for CI)
