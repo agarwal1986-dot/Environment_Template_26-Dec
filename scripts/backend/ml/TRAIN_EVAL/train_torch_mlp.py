@@ -126,6 +126,8 @@ def train(
                 with torch.cuda.amp.autocast():
                     logits = model(xb)
                     loss = loss_fn(logits, yb)
+                # scaler is guaranteed to be not None when use_amp is True
+                assert scaler is not None
                 scaler.scale(loss).backward()
                 scaler.step(opt)
                 scaler.update()
