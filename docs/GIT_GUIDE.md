@@ -406,6 +406,61 @@ git push -u origin feature/new-feature
 git push
 ```
 
+#### Understanding "Compare and Pull Request" Message on GitHub
+
+**After pushing, you may see a message on GitHub like:**
+```
+"Compare & pull request" button or link
+```
+
+**What this means:**
+- You pushed to a branch that's **not the default branch** (usually `main` or `master`)
+- GitHub detected a new branch and suggests creating a Pull Request (PR)
+- This is **normal behavior** - GitHub is helping you create a PR to merge your changes
+
+**What to do:**
+
+**Option 1: Create a Pull Request (Recommended for feature branches)**
+1. Click the "Compare & pull request" button on GitHub
+2. Fill in PR title and description
+3. Review changes
+4. Click "Create pull request"
+5. After review/approval, merge the PR
+
+**Option 2: Merge directly to main (if you have permissions)**
+```bash
+# Switch to main branch
+git checkout main
+
+# Pull latest changes
+git pull origin main
+
+# Merge your feature branch
+git merge <your-branch-name>
+
+# Push to main
+git push origin main
+```
+
+**Option 3: Ignore it (if you don't want to create PR)**
+- The message is just a suggestion
+- Your code is already pushed and available
+- You can create a PR later if needed
+
+**When you see this message:**
+- ✅ **Normal** - You pushed to a feature/development branch
+- ✅ **Expected** - GitHub is suggesting best practice (use PRs)
+- ⚠️ **If you wanted to push to main directly:**
+  ```bash
+  # Check which branch you're on
+  git branch
+
+  # If you're on a feature branch but want to push to main:
+  git checkout main
+  git merge <your-branch>
+  git push origin main
+  ```
+
 ---
 
 ### Step 9: Verification - Check Everything is Pushed
@@ -436,6 +491,92 @@ git log origin/<branch-name> -1
 # One-liner to check if you're ahead/behind
 git status -sb
 ```
+
+#### Check CI/CD Build Status
+
+**After pushing, verify CI/CD pipeline is running:**
+
+```bash
+# Check current branch (CI may only run on specific branches)
+git branch
+
+# Check which branch you pushed to
+git status
+```
+
+**Common CI/CD Issues:**
+
+1. **CI only runs on specific branches:**
+   - Check `.github/workflows/ci.yml` (or `.gitlab-ci.yml`) for branch triggers
+   - CI may be configured to run only on `main`, `dev`, or `master` branches
+   - If you pushed to a feature branch, CI might not trigger
+
+2. **Check GitHub Actions (if using GitHub):**
+   - Go to: `https://github.com/agarwal1986-dot/<repo>/actions`
+   - Look for your latest push in the Actions tab
+   - Check if workflow is running or failed
+
+3. **Check GitLab CI (if using GitLab):**
+   - Go to: `https://gitlab.com/agarwal1986-dot/<repo>/-/pipelines`
+   - View pipeline status for your branch
+
+4. **Verify workflow file exists:**
+   ```bash
+   # Check if CI workflow file exists
+   ls .github/workflows/
+
+   # Or for GitLab
+   ls .gitlab-ci.yml
+   ```
+
+5. **Manual trigger (if workflow_dispatch is enabled):**
+   - On GitHub: Go to Actions tab → Select workflow → "Run workflow"
+   - On GitLab: Go to CI/CD → Pipelines → "Run pipeline"
+
+**Troubleshooting:**
+- If CI didn't run, check which branch you pushed to
+- Ensure workflow file is in the correct location (`.github/workflows/` for GitHub)
+- Check workflow syntax is correct (YAML format)
+- Verify you have permissions to run CI/CD pipelines
+
+#### Should CI Run on Every Push? (Best Practices)
+
+**Current Configuration:**
+- ✅ **CI runs on all branches** (configured in `.github/workflows/ci.yml`)
+- This means CI will run on every push, including feature branches
+
+**Is it needed on side branches?**
+
+**✅ YES - Recommended:**
+- **Catches issues early** - Find bugs before merging to main
+- **Prevents broken code** - Ensures feature branches are always working
+- **Saves time** - Fix issues during development, not during PR review
+- **Better code quality** - Continuous feedback on your changes
+
+**⚠️ Considerations:**
+- **CI minutes usage** - Each run uses GitHub Actions minutes (free tier: 2000 min/month)
+- **Build time** - CI can take 5-10 minutes per run
+- **Cost** - If you exceed free tier, you may be charged
+
+**Best Practice Recommendation:**
+- ✅ **Run CI on all branches** (current setup) - Recommended for most projects
+- ✅ **Run CI on PRs** - Essential for code review
+- ⚠️ **Skip CI on draft PRs** - Can save minutes if you have many drafts
+
+**How to verify CI is running:**
+```bash
+# After pushing, check GitHub Actions
+# Go to: https://github.com/agarwal1986-dot/Agentic_MSTOCK_QT6/actions
+
+# Or check via command line (if you have GitHub CLI)
+gh run list
+```
+
+**If CI is not running:**
+1. Check `.github/workflows/ci.yml` exists and has correct syntax
+2. Verify branch name matches workflow triggers
+3. Check GitHub Actions tab for any errors
+4. Ensure workflow file is committed and pushed
 
 ---
 

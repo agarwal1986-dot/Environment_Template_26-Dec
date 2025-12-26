@@ -1,11 +1,14 @@
-
 name: CI
 
 on:
+  # Run on push to any branch (catches issues early on feature branches)
   push:
-    branches: [ main, dev ]
+    branches: ["**"] # All branches - ensures CI runs on every push
+  # Run on pull requests to main/dev (for code review before merge)
   pull_request:
-    branches: [ main ]
+    branches: [main, dev]
+  # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
 
 jobs:
   build-test:
@@ -17,7 +20,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-            python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install tooling
         run: |
