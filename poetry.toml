@@ -1,0 +1,4 @@
+[virtualenvs]
+in-project = true
+# Poetry will automatically create and manage .venv in the project root
+# This simplifies venv management and eliminates cache venv conflicts

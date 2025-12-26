@@ -62,16 +62,16 @@ This is an **agentic trading platform** that combines:
 **✅ RECOMMENDED - Use the batch file wrapper (No execution policy issues!):**
 ```powershell
 # Test mode (no changes - safe to run)
-.\docs\driver.bat -DryRun
+.\scripts\driver.bat -DryRun
 
 # Full setup (installs everything)
-.\docs\driver.bat
+.\scripts\driver.bat
 
 # Setup without Docker
-.\docs\driver.bat -SkipDocker
+.\scripts\driver.bat -SkipDocker
 
 # Show help
-.\docs\driver.bat -Help
+.\scripts\driver.bat -Help
 ```
 
 **Why use `.bat` instead of `.ps1` directly?**
@@ -85,30 +85,30 @@ This is an **agentic trading platform** that combines:
 **Method 1: Run with bypass flag (works like .bat)**
 ```powershell
 # Test mode
-powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1 -DryRun
 
 # Full setup
-powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1
 ```
 
 **Method 2: Set policy for current session first**
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\docs\driver.ps1 -DryRun
-.\docs\driver.ps1
+.\scripts\driver.ps1 -DryRun
+.\scripts\driver.ps1
 ```
 
 **Method 3: Normal run (only works if policy already allows)**
 ```powershell
-.\docs\driver.ps1 -DryRun
-.\docs\driver.ps1
+.\scripts\driver.ps1 -DryRun
+.\scripts\driver.ps1
 ```
 
-**💡 Tip**: Just use `.\docs\driver.bat` - it's the simplest and always works!
+**💡 Tip**: Just use `.\scripts\driver.bat` - it's the simplest and always works!
 
 ### PowerShell Profile Setup (Optional - For Convenience)
 
-**What it does**: Adds convenient shortcuts to your PowerShell profile so you can run `setup` instead of `.\docs\driver.bat` from anywhere.
+**What it does**: Adds convenient shortcuts to your PowerShell profile so you can run `setup` instead of `.\scripts\driver.bat` from anywhere.
 
 **When to run**: **One time only** - when you first set up the project, or whenever you want to add/update shortcuts.
 
@@ -122,7 +122,7 @@ cd C:\Agentic_MSTOCK_QT6
 **Step 2: Run the setup script**
 ```powershell
 # Recommended: Use execution policy bypass
-powershell -ExecutionPolicy Bypass -File .\docs\setup_powershell_profile.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_powershell_profile.ps1
 ```
 
 **Step 3: What you'll see**
@@ -219,7 +219,7 @@ setup        # Run setup
 **Problem: Script says "execution policy" error**
 ```powershell
 # Solution: Use execution policy bypass
-powershell -ExecutionPolicy Bypass -File .\docs\setup_powershell_profile.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup\setup_powershell_profile.ps1
 ```
 
 **Problem: Shortcuts not working after setup**
@@ -291,7 +291,7 @@ The script adds these functions and aliases:
 **Before (without shortcuts):**
 ```powershell
 cd C:\Agentic_MSTOCK_QT6
-.\docs\driver.bat -DryRun
+.\scripts\driver.bat -DryRun
 ```
 
 **After (with shortcuts):**
@@ -306,20 +306,99 @@ setup-test
 - 🔄 **Consistent** - Uses same `$ProjectRoot` as Docker shortcuts
 - 🛡️ **Safe** - Preserves all existing profile content
 
+### PowerShell Shortcuts Reference
+
+After running the PowerShell profile setup, you'll have access to comprehensive shortcuts for all common operations:
+
+#### Setup Shortcuts
+
+| Shortcut | Description | Options |
+|----------|-------------|---------|
+| `setup` | Full setup (runs driver.bat) | `-DryRun`, `-Test`, `-SkipDocker`, `-Help` |
+| `setup-test` | Test/dry-run mode (validates, no changes) | None |
+| `setup-nodocker` | Setup without Docker operations | None |
+
+#### Docker Compose Shortcuts
+
+| Shortcut | Description | Options |
+|----------|-------------|---------|
+| `dcb` | Build Docker images (uses cache by default) | `-NoCache` (force rebuild), `-Pull` (pull base images) |
+| `dcu` | Start services in detached mode (up -d) | `-Build` (build images before starting) |
+| `dcd` | Stop and remove containers (down) | `-Volumes` (remove volumes as well) |
+| `dcps` | List containers with detailed info | None |
+| `dcl` | View API logs | `-Tail <number>` (default: 100) |
+| `dclg` | View logs for any service | `-Service <name>` (required), `-Tail <number>` (default: 200) |
+| `dchealth` | Check health status of all containers | None |
+| `dcprune` | Clean up Docker system | None |
+| `dcls` | List all Docker images with details | None |
+| `dcedit` | Open docker-compose.yml in Notepad | None |
+
+#### Virtual Environment Shortcuts
+
+| Shortcut | Description | Options |
+|----------|-------------|---------|
+| `venva` | Activate .venv (Poetry in-project venv) | None |
+| `venvd` | Deactivate current virtual environment | None |
+| `env_info` | Show comprehensive environment information | None |
+
+#### Usage Examples
+
+```powershell
+# Docker operations
+dcb                    # Build with cache
+dcb -NoCache          # Force rebuild
+dcu -Build            # Start and build if needed
+dcd -Volumes          # Stop and remove volumes
+dcl -Tail 200         # View last 200 lines of API logs
+dclg -Service postgres -Tail 100  # View postgres logs
+
+# Environment management
+venva                 # Activate virtual environment
+env_info              # Show environment details
+```
+
+**Note:** All shortcuts automatically navigate to the project root using `_cdroot`, so they work from any directory.
+
 ### Driver Scripts Overview
 
 The project includes three driver scripts for automated setup:
 
-| Script | Platform | Purpose |
-|--------|----------|---------|
-| `driver.bat` | Windows | Batch wrapper that bypasses PowerShell execution policy |
-| `driver.ps1` | Windows | Full PowerShell setup script with all features |
-| `driver.sh` | Linux/macOS | Bash script with same functionality as PowerShell version |
+| Script | Platform | Purpose | Execution Policy |
+|--------|----------|---------|-----------------|
+| `driver.bat` | Windows | Batch wrapper that bypasses PowerShell execution policy | ✅ Always works (bypasses policy) |
+| `driver.ps1` | Windows | Full PowerShell setup script with all features | ⚠️ Requires execution policy bypass |
+| `driver.sh` | Linux/macOS | Bash script with same functionality as PowerShell version | ✅ Works natively |
+
+#### Key Differences
+
+**`driver.bat` (Recommended for Windows):**
+- **Location**: `scripts/driver.bat`
+- **Purpose**: Wrapper that executes `driver.ps1` with `-ExecutionPolicy Bypass`
+- **Why it exists**: PowerShell checks execution policy BEFORE parsing scripts, so `.ps1` files cannot bypass their own policy restrictions
+- **Advantage**: Always works without manual policy changes
+- **How it works**: Uses `powershell.exe -ExecutionPolicy Bypass -File driver.ps1 %*`
+- **Usage**: `.\scripts\driver.bat -DryRun`
+
+**`driver.ps1` (Direct PowerShell):**
+- **Location**: `scripts/driver.ps1`
+- **Purpose**: Full-featured PowerShell setup script
+- **Limitation**: Cannot bypass execution policy on its own
+- **When to use**: If you've already set execution policy, or use bypass flag manually
+- **Usage**: `powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1 -DryRun`
+
+**`driver.sh` (Linux/macOS):**
+- **Location**: `scripts/driver.sh`
+- **Purpose**: Bash equivalent of PowerShell script
+- **Advantage**: Native execution, no policy restrictions
+- **Usage**: `./scripts/driver.sh -DryRun`
 
 **All scripts support the same command-line options:**
 - `-DryRun` or `-Test` - Test mode (validates everything, makes no changes)
 - `-SkipDocker` - Skip Docker operations (useful for testing without Docker)
+- `-Quiet` - Reduce verbose output (PowerShell/Bash only)
 - `-Help` - Show usage information and examples
+
+**Recommendation**: Use `driver.bat` on Windows for the simplest experience - it handles execution policy automatically.
 
 ### Driver Script Features
 
@@ -333,7 +412,7 @@ All three driver scripts (`driver.bat`, `driver.ps1`, `driver.sh`) include:
 
 #### 2. Configuration Validation
 - **`.env` file validation**: Checks for required variables (API_PORT, POSTGRES_DB, etc.)
-- **Auto-creation**: Creates `.env` from `.envexample` if missing
+- **Auto-creation**: Creates `.env` from `docs/Examples/.env.example.md` if missing
 - **Secrets validation**: Validates `secrets/` directory and password files
 - **Auto-creation**: Creates default password files if missing
 
@@ -382,29 +461,29 @@ All three driver scripts (`driver.bat`, `driver.ps1`, `driver.sh`) include:
 
 ```powershell
 # Test mode (safe - no changes)
-.\docs\driver.bat -DryRun
+.\scripts\driver.bat -DryRun
 
 # Full setup
-.\docs\driver.bat
+.\scripts\driver.bat
 
 # Setup without Docker
-.\docs\driver.bat -SkipDocker
+.\scripts\driver.bat -SkipDocker
 
 # Show help
-.\docs\driver.bat -Help
+.\scripts\driver.bat -Help
 ```
 
 #### Windows (Direct PowerShell: `driver.ps1`)
 
 ```powershell
 # Test mode
-powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1 -DryRun
 
 # Full setup
-powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1 -SkipDocker
+powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1 -SkipDocker
 
 # Show help
-powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1 -Help
+powershell -ExecutionPolicy Bypass -File .\scripts\driver.ps1 -Help
 ```
 
 #### Linux/macOS (`driver.sh`)
@@ -414,16 +493,16 @@ powershell -ExecutionPolicy Bypass -File .\docs\driver.ps1 -Help
 chmod +x docs/driver.sh
 
 # Test mode (safe - no changes)
-./docs/driver.sh -DryRun
+./scripts/driver.sh -DryRun
 
 # Full setup
-./docs/driver.sh
+./scripts/driver.sh
 
 # Setup without Docker
-./docs/driver.sh -SkipDocker
+./scripts/driver.sh -SkipDocker
 
 # Show help
-./docs/driver.sh -Help
+./scripts/driver.sh -Help
 ```
 
 ### What the One-Click Setup Does
@@ -479,7 +558,7 @@ The driver scripts automate the entire setup process in 7 steps:
 **Recommended**: Test the script first without making changes:
 
 ```powershell
-.\docs\driver.bat -DryRun
+.\scripts\driver.bat -DryRun
 ```
 
 This will:
@@ -583,7 +662,7 @@ python -m venv .venv
 ### Step 3: Install Dependencies with Poetry
 
 ```powershell
-poetry install --with api,db,vector,ml,dev
+poetry install --with api,db,vector,ml,indicators,dev
 ```
 
 This installs:
@@ -592,11 +671,12 @@ This installs:
 - **DB**: `psycopg`, `SQLAlchemy`, `alembic`
 - **Vector**: `qdrant-client`, `faiss-cpu`
 - **ML**: `pandas`, `numpy`, `scikit-learn`, `transformers`, `sentence-transformers`, `torch` (optional)
+- **Indicators**: `TA-Lib`, `pandas-ta` (hybrid technical analysis libraries)
 - **Dev**: `pytest`, `black`, `ruff`, `mypy`, `loguru`, etc.
 
 ### Step 4: Configure Environment Variables
 
-Create `.env` file in project root (copy from `docs/.envexample`):
+Create `.env` file in project root (copy from `docs/Examples/.env.example.md`):
 
 ```env
 # API
@@ -633,7 +713,7 @@ New-Item -ItemType Directory -Force -Path secrets
 ### Step 6: Export Requirements for Docker
 
 ```powershell
-.\scripts\export_requirements_for_docker.ps1
+.\scripts\setup\export_requirements_for_docker.ps1
 ```
 
 This script exports Poetry dependencies into pip-compatible requirement files in `build_requirements/` directory. These files are used by Docker to install dependencies in containers. The script generates separate files for each dependency group (base, api, db, vector, ml, dev) and combines them into `all.txt` for Docker builds.
@@ -676,12 +756,12 @@ For automated setup, use the driver scripts. See the [Driver Scripts Overview](#
 **Quick Start:**
 ```powershell
 # Windows (recommended)
-.\docs\driver.bat -DryRun  # Test first
-.\docs\driver.bat           # Full setup
+.\scripts\driver.bat -DryRun  # Test first
+.\scripts\driver.bat           # Full setup
 
 # Linux/macOS
-./docs/driver.sh -DryRun    # Test first
-./docs/driver.sh            # Full setup
+./scripts/driver.sh -DryRun    # Test first
+./scripts/driver.sh            # Full setup
 ```
 
 **Key Features:**
@@ -697,11 +777,11 @@ The driver scripts (`driver.bat`, `driver.ps1`, `driver.sh`) automate the entire
 
 1. **Tool Validation** - Checks Git, Python, Docker, Poetry with install hints. Installs pipx and Poetry automatically if missing.
 
-2. **Dependency Installation** - Runs `poetry install --with api,db,vector,ml,dev` to install all required Python packages from `pyproject.toml`.
+2. **Dependency Installation** - Runs `poetry install --with api,db,vector,ml,indicators,dev` to install all required Python packages from `pyproject.toml`.
 
-3. **Requirements Export** - Calls `./scripts/export_requirements_for_docker.ps1` (or `.sh`) to generate pip-compatible requirement files in `build_requirements/` directory for Docker builds.
+3. **Requirements Export** - Calls `./scripts/setup/export_requirements_for_docker.ps1` (or `.sh`) to generate pip-compatible requirement files in `requirements/auto_generated/` directory for Docker builds.
 
-4. **Configuration Validation** - Validates `.env` file (creates from `.envexample` if missing) and `secrets/` directory (creates default password files if missing).
+4. **Configuration Validation** - Validates `.env` file (creates from `docs/Examples/.env.example.md` if missing) and `secrets/` directory (creates default password files if missing).
 
 5. **Docker Image Build** - Builds `trading-platform:latest` Docker image.
 
@@ -775,7 +855,7 @@ postgresql+psycopg://trade_user:password@localhost:5432/trade_db
 .\.venv\Scripts\activate
 
 # Run API server
-poetry run uvicorn backend.api.app:app --host 127.0.0.1 --port 8585 --reload
+poetry run uvicorn scripts.backend.api.app:app --host 127.0.0.1 --port 8585 --reload
 ```
 
 **With Docker (Production-like):**
@@ -872,7 +952,7 @@ Invoke-RestMethod -Uri http://localhost:8585/ml/score -Method POST -Body $body -
 
 To generate 80 features from OHLCV data:
 ```python
-from backend.features.feature_pipeline import make_80_features
+from scripts.backend.features.feature_pipeline import make_80_features
 import numpy as np
 
 # OHLCV data: shape (N, 5) where columns are [Open, High, Low, Close, Volume]
@@ -1319,10 +1399,116 @@ We use **price-action geometry algorithms** directly on OHLCV data, not deep lea
 - **GUI**: Qt6 (C++ or PySide) for real-time charts
 - **Output**: Trendlines, support/resistance zones, signals, patterns
 
-### Technical Indicators
+### Technical Indicators (Hybrid Approach)
 
-- **TA-Lib** (if needed): RSI, MACD, ADX, ATR, etc.
-- **Custom algorithms**: Price-action structure, liquidity sweeps, volatility compression
+The platform uses a **hybrid technical indicators architecture** combining both **TA-Lib** and **pandas-ta** for optimal performance and flexibility:
+
+#### TA-Lib (C-Based, High Performance)
+- **Purpose**: Real-time low-latency indicator calculations
+- **Performance**: <1ms per indicator (C implementation)
+- **Use Case**: Production real-time trading signals, performance-critical paths
+- **Indicators**: 150+ standard technical indicators (RSI, MACD, ADX, ATR, Bollinger Bands, etc.)
+- **Integration**: Native C library, ideal for Qt6 C++ backend integration
+- **When to Use**:
+  - Real-time signal generation (<100ms latency requirement)
+  - High-frequency indicator calculations
+  - Production trading systems requiring maximum performance
+  - Backend calculations that need C-level speed
+
+#### pandas-ta (Python-Based, Flexible)
+- **Purpose**: Unique indicators, ML feature engineering, batch processing
+- **Performance**: ~1-5ms per indicator (NumPy-based, sufficient for most use cases)
+- **Use Case**: Development, ML feature engineering, indicators not available in TA-Lib
+- **Indicators**: 100+ indicators including modern/unique ones not in TA-Lib
+- **Integration**: Pandas DataFrame native, easy Python development
+- **When to Use**:
+  - ML feature engineering and model training
+  - Unique indicators not available in TA-Lib
+  - Batch processing and historical analysis
+  - Development and prototyping
+  - Indicators that support neural network training
+
+#### Hybrid Strategy
+
+**Real-Time Trading (Backend):**
+```
+Real-Time Tick Stream → TA-Lib Indicators → Fast Signal Generation → Order Execution
+```
+- Use **TA-Lib** for all real-time indicator calculations
+- Provides lowest latency (<1ms per indicator)
+- C-based performance critical for <100ms end-to-end latency target
+- Native integration with Qt6 C++ backend
+- **Performance**: Can process 1000+ indicators per second
+
+**ML & Feature Engineering:**
+```
+Historical Data → pandas-ta Indicators → Feature Engineering → ML Model Training
+```
+- Use **pandas-ta** for ML feature engineering
+- Provides unique indicators that support neural network training
+- Better integration with pandas DataFrames for data science workflows
+- Easier to experiment with indicator combinations
+- **Flexibility**: 100+ indicators including modern/unique ones
+
+**EOD Batch Processing:**
+```
+Daily 3-5 Minute Candles → TA-Lib Batch Processing → Vector Storage (Qdrant + FAISS)
+```
+- Use **TA-Lib** for end-of-day batch processing
+- Fastest for bulk calculations (~5-10ms per symbol)
+- Processes all symbols and candles efficiently
+- Results stored in both Qdrant (warm) and FAISS (hot) tiers
+
+**Example Usage:**
+```python
+# Real-time: Use TA-Lib for low latency
+import talib
+rsi = talib.RSI(close_prices, timeperiod=14)  # <1ms calculation
+macd, signal, hist = talib.MACD(close_prices)  # <1ms for all three outputs
+
+# ML Features: Use pandas-ta for flexibility
+import pandas_ta as ta
+df = pd.DataFrame({'close': close_prices, 'high': high_prices, 'low': low_prices})
+unique_indicator = ta.supertrend(df['high'], df['low'], df['close'])  # Unique indicator for ML
+custom_features = ta.indicators(df)  # Get all available indicators
+
+# Batch Processing: Use TA-Lib for EOD
+import talib
+# Process multiple symbols efficiently
+for symbol in symbols:
+    indicators = {
+        'rsi': talib.RSI(candles[symbol]['close']),
+        'macd': talib.MACD(candles[symbol]['close'])[0],
+        'atr': talib.ATR(candles[symbol]['high'], candles[symbol]['low'], candles[symbol]['close'])
+    }
+    # Store in vector DB
+```
+
+**When to Use Which Library:**
+
+| Scenario | Library | Reason |
+|----------|---------|--------|
+| Real-time signal generation | TA-Lib | <1ms latency requirement |
+| High-frequency calculations | TA-Lib | C-level performance |
+| Qt6 C++ backend integration | TA-Lib | Native C library |
+| ML feature engineering | pandas-ta | Unique indicators, DataFrame integration |
+| Development/prototyping | pandas-ta | Easy Python API |
+| EOD batch processing | TA-Lib | Fastest bulk calculations |
+| Historical analysis | pandas-ta | Flexible, easy experimentation |
+
+**Installation Notes:**
+- **TA-Lib**: Requires C library compilation (see `docs/Setup/LOCAL_INSTALLATION_GUIDE.md`)
+- **pandas-ta**: Simple `pip install pandas-ta`
+- **Docker**: TA-Lib C library is pre-compiled in Docker image
+- **Local Development**: Use `scripts/setup/install_talib_local.ps1` for local installation
+
+**For detailed information**, see `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md` - Complete guide with architecture, benchmarks, and best practices.
+
+#### Custom Algorithms
+- **Price-action structure**: Swing points, trendlines, BoS, ChoCH
+- **Liquidity sweeps**: Equal highs/lows, wick clusters
+- **Volatility compression**: ATR-based compression detection
+- **Market regime detection**: Combines TA-Lib indicators (ATR, ADX) with custom logic
 
 ---
 
@@ -1412,7 +1598,7 @@ FAISS HOT   Qdrant WARM
 ```
 Agentic_MSTOCK_QT6/
 │
-├── backend/                          # Python backend modules
+├── scripts/backend/                  # Python backend modules
 │   ├── __init__.py
 │   ├── api/                          # FastAPI application
 │   │   ├── __init__.py
@@ -1422,11 +1608,15 @@ Agentic_MSTOCK_QT6/
 │   │   └── feature_pipeline.py      # OHLCV → 80 features transformation
 │   └── ml/                           # Machine learning models
 │       ├── __init__.py
-│       ├── torch_mlp.py              # MLP scorer model definition
-│       ├── train_torch_mlp.py        # Training script for MLP
-│       ├── eval_tsmixer_torch_mlp.py # Combined evaluation script (MLP + TSMixer)
-│       ├── tsmixer.py                # Time series mixer model
-│       └── train_tsmixer.py          # TSMixer training script
+│       ├── TEST_ML_TRAINING.ps1      # Test script (uses synthetic data only)
+│       ├── TRAIN_EVAL/                # Production training & evaluation scripts
+│       │   ├── __init__.py
+│       │   ├── train_torch_mlp.py    # Train ScorerMLP (supports CSV data)
+│       │   ├── train_tsmixer.py      # Train TSMixer (supports CSV data)
+│       │   └── eval_tsmixer_torch_mlp.py # Evaluate both models (supports real data)
+│       └── MASTER_BACKEND_DO_NOT_EXECUTE_MANUALLY/  # Module files (DO NOT EXECUTE)
+│           ├── torch_mlp.py          # MLP scorer model definition (module)
+│           └── tsmixer_mlp.py        # Time series mixer model (module)
 │
 ├── gui/                              # Qt6 GUI (C++) - placeholder
 │   └── __init__.py
@@ -1435,8 +1625,7 @@ Agentic_MSTOCK_QT6/
 │   ├── __init__.py
 │   ├── Dockerfile                    # Backend container definition
 │   ├── docker-compose.yml            # Full stack (API, Postgres, Qdrant, pgAdmin)
-│   ├── docker-compose.dev.yml        # Development override
-│   └── docker-shortcuts.ps1          # PowerShell helper scripts
+│   └── docker-compose.dev.yml        # Development override
 │
 ├── build_requirements/               # Generated pip requirements (Docker builds)
 │   ├── __init__.py
@@ -1455,29 +1644,47 @@ Agentic_MSTOCK_QT6/
 │
 ├── scripts/                          # Automation scripts
 │   ├── __init__.py
-│   ├── export_requirements_for_docker.ps1  # Export Poetry → pip files
-│   └── export_requirements_for_docker.sh   # Bash version
+│   ├── driver.ps1                    # Main setup script (PowerShell)
+│   ├── driver.bat                    # Windows batch wrapper (bypasses execution policy)
+│   ├── driver.sh                     # Linux/macOS setup script (Bash)
+│   ├── setup/
+│   │   ├── export_requirements_for_docker.ps1  # Export Poetry → pip files
+│   │   ├── export_requirements_for_docker.sh   # Bash version
+│   │   ├── install_talib_local.ps1              # TA-Lib local installation
+│   │   ├── rebuild_env_python312.ps1            # Rebuild environment for Python 3.12
+│   │   ├── recreate_venv.ps1                    # Recreate virtual environment
+│   │   ├── list_all_envs.ps1                    # List all virtual environments
+│   │   ├── cleanup_venvs.ps1                    # Interactive cleanup of virtual environments
+│   │   └── setup_powershell_profile.ps1        # PowerShell profile setup
+│   ├── validation_scripts/
+│   │   ├── validate_python312_compatibility.ps1 # Validate Python 3.12 compatibility
+│   │   ├── validate_requirements_sync.ps1       # Validate requirements sync
+│   │   ├── verify_gpu.ps1                       # Verify GPU setup
+│   │   └── verify_local_components.ps1          # Verify local components
 │
 ├── docs/                             # Documentation
-│   ├── MASTER_SETUP_GUIDE.txt        # Detailed Windows setup guide
-│   ├── MASTER_SETUP_GUIDE.pdf        # PDF version
-│   ├── Architecture.docx             # Architecture diagrams
-│   ├── new final architecture.docx   # Updated architecture
-│   ├── Vector Architecture.docx      # Vector DB design
-│   ├── Trading Platform Development Plan.docx
-│   ├── environment-setup-plan-detailed.pdf
-│   ├── detailed_docker_postgres_setup.pdf
-│   ├── Lang Chain Exclusion.docx     # Design decisions
-│   ├── newural network_Ideation.docx # ML model ideas
-│   ├── trend lines & All.docx        # Technical analysis features
-│   ├── Maintanance Activies.txt      # Maintenance checklist
-│   ├── git_guide.txt                 # Git workflow
-│   ├── driver.ps1                    # One-click setup (Windows)
-│   ├── driver.bat                    # Windows batch wrapper (bypasses execution policy)
-│   ├── driver.sh                     # One-click setup (Linux/Mac)
-│   ├── setup_powershell_profile.ps1  # PowerShell profile setup (adds shortcuts)
-│   ├── .envexample                   # Environment variable template
-│   └── Perosnal.txt                  # Personal notes
+│   ├── MASTER_SETUP_GUIDE.md         # Detailed Windows setup guide
+│   ├── git_guide.md                  # Git workflow reference
+│   └── Examples/                      # Example configuration files
+│       ├── $Profile_Example.md       # PowerShell profile example
+│       └── .env.example.md           # Environment variables example
+│   ├── Personal.md                    # Personal setup notes
+│   ├── DOCUMENTATION_INDEX.md        # Guide to all documentation
+│   ├── MAINTENANCE_ACTIVITIES.md     # Maintenance checklist
+│   ├── Planning_Documents/            # Planning and architecture documents
+│   │   ├── Detailed_Solution_Doc_V01.md  # Comprehensive technical architecture
+│   │   └── Day_By_Day_Development_Plan.md # Development roadmap
+│   ├── TECHNICAL_INDICATORS_HYBRID_GUIDE.md # TA-Lib + pandas-ta guide
+│   ├── EOD_BATCH_PROCESSING.md       # End-of-day processing architecture
+│   ├── CUDA_SETUP.md                 # GPU acceleration, WSL2 setup, and CPU vs GPU analysis
+│   ├── ML_SCRIPTS_SEQUENCE.md        # ML training and evaluation guide
+│   ├── ENVIRONMENT_REBUILD_GUIDE.md  # Python 3.12 environment rebuild guide
+│   ├── LOCAL_INSTALLATION_GUIDE.md   # TA-Lib, FAISS, WebSocket local installation
+│   ├── REQUIREMENTS_SYNC_GUIDE.md    # Requirements sync, dependency flow, and version alignment
+│   ├── QT6_GUI_ARCHITECTURE.md       # Qt6 GUI architecture
+│   ├── additional_packages/          # Additional package files
+│   │   └── ta_lib-0.6.8-cp312-cp312-win_amd64.whl # TA-Lib wheel
+│   └── Archieve/                     # Archive folder (placeholder for future archived documents)
 │
 ├── secrets/                          # Docker secrets (not versioned)
 │   ├── __init__.py
@@ -1490,7 +1697,7 @@ Agentic_MSTOCK_QT6/
 ├── src/                              # Additional source code
 │   └── __init__.py
 │
-├── .env                              # Environment variables (create from docs/.envexample)
+├── .env                              # Environment variables (create from docs/Examples/.env.example.md)
 ├── .gitignore                        # Git ignore rules
 ├── Makefile                          # Common commands (make install, make up, etc.)
 ├── pyproject.toml                    # Poetry project configuration
@@ -1528,7 +1735,7 @@ This section provides comprehensive information about all Docker services, their
 - **Web UI**: http://localhost:6333/
 - **API Endpoint**: http://localhost:6333
 - **Health Check**: http://localhost:6333/health
-- **Documentation**: See `docs/Vector Architecture.docx` for vector database design and usage
+- **Documentation**: See README.md "Vector Architecture (Hot/Warm/Cold Tiers)" section for vector database design and usage
 
 #### pgAdmin Database Management
 - **Web UI**: http://localhost:8081/
@@ -1540,9 +1747,9 @@ This section provides comprehensive information about all Docker services, their
      - **Name**: Trading Platform DB (any name)
      - **Host**: `postgres` (service name in Docker network)
      - **Port**: `5432`
-     - **Username**: `trade_user`
-     - **Password**: (from `secrets/postgres_password.txt`)
-- **Documentation**: See `docs/detailed_docker_postgres_setup.pdf` for detailed PostgreSQL setup
+- **Username**: `trade_user`
+- **Password**: (from `secrets/postgres_password.txt`)
+- **Documentation**: See README.md "Docker Services" section and `docker/docker-compose.yml` for detailed PostgreSQL setup
 
 #### PostgreSQL Database
 - **Port**: `5432` (exposed to host)
@@ -1555,7 +1762,7 @@ This section provides comprehensive information about all Docker services, their
   postgresql+psycopg://trade_user:password@localhost:5432/trade_db
   ```
 - **Note**: Replace `password` with the actual password from `secrets/postgres_password.txt`
-- **Documentation**: Connection details are also documented in `docker/docker-compose.yml` and `docs/MASTER_SETUP_GUIDE.txt`
+- **Documentation**: Connection details are also documented in `docker/docker-compose.yml` and `docs/Setup/MASTER_SETUP_GUIDE.md`
 
 ### Health Checks
 
@@ -1613,7 +1820,7 @@ mypy .                    # Run type checking
 **Testing:**
 ```powershell
 pytest                    # Run all tests
-pytest backend/           # Run tests in specific directory
+pytest scripts/backend/           # Run tests in specific directory
 pytest -v                 # Verbose output
 pytest --cov=backend      # With coverage report
 ```
@@ -1625,9 +1832,9 @@ pytest --cov=backend      # With coverage report
 
 ### Project Structure Guidelines
 
-- **Backend API**: Add endpoints in `backend/api/app.py`
-- **ML Models**: Define models in `backend/ml/`, training scripts in same directory
-- **Features**: Add feature engineering functions in `backend/features/feature_pipeline.py`
+- **Backend API**: Add endpoints in `scripts/backend/api/app.py`
+- **ML Models**: Define models in `scripts/backend/ml/`, training scripts in same directory
+- **Features**: Add feature engineering functions in `scripts/backend/features/feature_pipeline.py`
 - **GUI**: Qt6 C++ code goes in `gui/` (to be implemented)
 
 ### Adding Dependencies
@@ -1641,8 +1848,99 @@ poetry add package-name --group ml
 poetry add --group dev package-name
 
 # Export after adding
-.\scripts\export_requirements_for_docker.ps1
+.\scripts\setup\export_requirements_for_docker.ps1
 ```
+
+### Virtual Environment Management Scripts
+
+The project includes several scripts for managing Python virtual environments:
+
+#### Environment Listing Script
+
+**`scripts/setup/list_all_envs.ps1`** - Lists all virtual environments on your system
+
+**Purpose**: Inventory and categorize all virtual environments (project vs system-wide)
+
+**What it shows**:
+- Poetry project environment (`.venv` in project root)
+- Poetry cache environments (from `%LOCALAPPDATA%\pypoetry\Cache\virtualenvs`)
+- Date-based environments (`.venv-py312-*` format)
+- All other environments found on C: drive
+
+**Usage**:
+```powershell
+.\scripts\setup\list_all_envs.ps1
+```
+
+**Output**: Categorized list with paths, creation dates, and sizes
+
+#### Environment Cleanup Script
+
+**`scripts/setup/cleanup_venvs.ps1`** - Interactive cleanup of virtual environments
+
+**Purpose**: Safely remove old or unused virtual environments
+
+**Features**:
+- Scans for all virtual environments
+- Interactive menu with numbered options
+- Shows environment details before deletion
+- Confirmation prompts for safety
+- Loops until you select "0" to exit
+- Rescans after each operation
+
+**Usage**:
+```powershell
+.\scripts\setup\cleanup_venvs.ps1
+```
+
+**What it can remove**:
+- Poetry project environment (`.venv`)
+- Poetry cache environments
+- Old date-based environments (`.venv-py312-*`, `.venv-py3.12-*`)
+
+**Safety**: Always prompts for confirmation before deletion
+
+#### Environment Recreation Script
+
+**`scripts/setup/recreate_venv.ps1`** - Safely recreate the project virtual environment
+
+**Purpose**: Fix corrupted virtual environments or start fresh
+
+**What it does**:
+1. Backs up current `.venv` (if exists) with timestamp
+2. Removes old `.venv` directory
+3. Recreates using Poetry
+4. Reinstalls all dependencies
+
+**Usage**:
+```powershell
+.\scripts\setup\recreate_venv.ps1
+```
+
+**When to use**:
+- Virtual environment is corrupted
+- Dependency installation issues
+- Python version upgrade
+- Clean slate for troubleshooting
+
+#### Python 3.12 Migration Script
+
+**`scripts/setup/rebuild_env_python312.ps1`** - Rebuild environment for Python 3.12
+
+**Purpose**: Migrate from Python 3.11 to 3.12
+
+**What it does**:
+- Validates Python 3.12 is installed
+- Backs up current environment
+- Recreates with Python 3.12
+- Validates all dependencies are compatible
+
+**Usage**:
+```powershell
+.\scripts\setup\rebuild_env_python312.ps1
+```
+
+**Note**: This script was used during the Python 3.12 upgrade. Current project requires Python 3.12+.
 
 ### Training ML Models
 
@@ -1652,7 +1950,7 @@ The MLP scorer takes 80 engineered features and outputs a probability score for 
 
 **Train the model:**
 ```powershell
-poetry run python backend/ml/train_torch_mlp.py
+poetry run python -m scripts.backend.ml.TRAIN_EVAL.train_torch_mlp
 ```
 
 This script:
@@ -1662,7 +1960,7 @@ This script:
 
 **Evaluate the model:**
 ```powershell
-poetry run python backend/ml/eval_tsmixer_torch_mlp.py
+poetry run python -m scripts.backend.ml.TRAIN_EVAL.eval_tsmixer_torch_mlp
 ```
 
 **Model Architecture:**
@@ -1676,20 +1974,20 @@ TSMixer is a time series forecasting model for price prediction.
 
 **Train the model:**
 ```powershell
-poetry run python backend/ml/train_tsmixer.py
+poetry run python -m scripts.backend.ml.TRAIN_EVAL.train_tsmixer
 ```
 
 **Model Details:**
 - Designed for time series forecasting
 - Can predict future price movements based on historical OHLCV data
-- See `backend/ml/tsmixer.py` for architecture details
+- See `scripts/backend/ml/MASTER_BACKEND_DO_NOT_EXECUTE_MANUALLY/tsmixer_mlp.py` for architecture details
 
 #### Model Evaluation
 
 After training both models, evaluate them using the combined evaluation script:
 
 ```powershell
-poetry run python backend/ml/eval_tsmixer_torch_mlp.py
+poetry run python -m scripts.backend.ml.TRAIN_EVAL.eval_tsmixer_torch_mlp
 ```
 
 **Evaluation Metrics Explained:**
@@ -1763,7 +2061,7 @@ With real data:
 Before training or scoring, you need to convert raw OHLCV data to 80 features:
 
 ```python
-from backend.features.feature_pipeline import make_80_features
+from scripts.backend.features.feature_pipeline import make_80_features
 import numpy as np
 
 # Your OHLCV data: shape (N, 5)
@@ -1879,21 +2177,40 @@ features = make_80_features(ohlcv_data)
 ### Key Markdown Documents
 
 - **📋 Documentation Index**: `docs/DOCUMENTATION_INDEX.md` - Guide to all documentation
-- **🏗️ Architecture**: `docs/Detailed_Solution_Doc_V01.md` - Complete technical architecture
-- **📅 Development Plan**: `docs/Day_By_Day_Development_Plan.md` - Daily development roadmap
-- **⚙️ CUDA Setup**: `docs/CUDA_SETUP.md` - GPU acceleration configuration (CUDA is default)
-- **🔢 Version Alignment**: `docs/VERSION_ALIGNMENT.md` - Dependency version consistency
+- **🏗️ Architecture**: `docs/Planning_Documents/Detailed_Solution_Doc_V01.md` - Complete technical architecture
+- **📅 Development Plan**: `docs/Planning_Documents/Day_By_Day_Development_Plan.md` - Daily development roadmap
+- **📊 Technical Indicators**: `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md` - Hybrid TA-Lib + pandas-ta usage guide
+- **🔄 EOD Processing**: `docs/maintainance/EOD_BATCH_PROCESSING.md` - End-of-day batch processing architecture
+- **⚙️ CUDA Setup**: `docs/Setup/CUDA_SETUP.md` - GPU acceleration configuration, WSL2 setup, and CPU vs GPU performance analysis (CUDA is default)
+- **📦 Requirements & Dependencies**: `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` - Requirements sync, dependency flow, and version alignment
 
 ### Setup & Configuration Guides
 
-- **🪟 Windows Setup**: `docs/MASTER_SETUP_GUIDE.txt` - Comprehensive Windows installation
-- **🔧 Git Reference**: `docs/git_guide.txt` - Complete Git command reference
-- **🔐 Maintenance**: `docs/Maintanance Activies.txt` - Regular maintenance checklist
+- **🪟 Windows Setup**: `docs/Setup/MASTER_SETUP_GUIDE.md` - Comprehensive Windows installation
+- **🔧 Git Reference**: `docs/git_guide.md` - Complete Git command reference
 
 ### Additional Resources
 
-- **📦 Docker Setup**: `docs/detailed_docker_postgres_setup.pdf` (in Archive)
-- **📐 Architecture Docs**: `docs/Archieve/` - Historical architecture documents
+- **📦 Docker Setup**: See README.md "Docker Services" section for comprehensive Docker and PostgreSQL setup
+- **📐 Architecture**: `docs/Planning_Documents/Detailed_Solution_Doc_V01.md` - Complete technical architecture document
+
+### Archive Folder
+
+The `docs/Archieve/` folder (note: typo in folder name) is a **placeholder for future archived documents**.
+
+**Purpose:**
+- Store documents that are no longer actively maintained but may be needed for reference
+- Keep historical context and design decisions
+- Temporary storage for documents being phased out
+
+**Current Status:** Empty (placeholder)
+
+**When to Use:**
+- Moving documents that are superseded by active markdown documentation
+- Archiving old design documents that are no longer relevant
+- Storing reference materials that don't need to be in active documentation
+
+**Note:** All historical content from previous archive documents has been fully integrated into active markdown documentation. This folder is kept as a placeholder for future use.
 
 ### API Documentation
 
@@ -1920,6 +2237,197 @@ features = make_80_features(ohlcv_data)
 - **C++**: Follow Qt coding conventions
 - **Commits**: Use conventional commit messages
 - **Tests**: Write tests for new features
+
+---
+
+## 🔧 Maintenance
+
+### Regular Maintenance Tasks
+
+Review this checklist periodically (weekly/monthly) and perform necessary maintenance tasks.
+
+#### Security Updates
+
+- [ ] **Database Password Change**
+  - Update PostgreSQL password in `secrets/postgres_password.txt`
+  - Update `.env` file if using plain text (not recommended)
+  - Restart Docker containers after password change
+
+- [ ] **Encryption Key Generation/Rotation**
+  - Generate new encryption keys for sensitive data
+  - Store securely in `secrets/` directory
+  - Rotate keys periodically with backward compatibility
+
+#### Infrastructure Updates
+
+- [ ] **Docker Updates**
+  - Update Docker Desktop to latest version
+  - Update base images in `docker/Dockerfile`
+  - Rebuild containers: `docker compose build`
+  - Test all services after update
+
+- [ ] **Database Schema Updates**
+  - Review and update schema definitions
+  - Run migrations if using Alembic
+  - Backup database before schema changes
+  - Test schema changes in development first
+
+#### Data Management
+
+- [ ] **Vector DB Updates (HOT/WARM/COLD)**
+  - Update FAISS hot index (intraday data)
+  - Sync hot → warm tier (Qdrant)
+  - Archive old data to cold tier
+  - Clean up expired vectors
+  - See `docs/maintainance/EOD_BATCH_PROCESSING.md` for detailed EOD processing
+
+- [ ] **EOD Indicator Updates**
+  - Run end-of-day indicator calculations for all stocks
+  - Update vector embeddings
+  - Refresh FAISS index
+
+#### Development Workflow
+
+- [ ] **Driver Script Updates**
+  - Review `scripts/driver.bat` / `scripts/driver.ps1` / `scripts/driver.sh`
+  - Keep scripts updated with latest dependencies
+  - Test driver script after changes
+
+- [ ] **Daily Validation**
+  - Run `.\scripts\driver.bat` daily to validate setup
+  - Check all services are running
+  - Verify requirements are in sync
+
+#### Code Cleanup
+
+- [ ] **NBPS/WS Removal Script**
+  - Run cleanup script before new build/release
+  - Run before EOD closing
+  - Run before committing to Git
+  - Remove temporary files and logs
+
+### Maintenance Schedule
+
+**Daily:**
+- Run `.\scripts\driver.bat` to validate setup
+- Check service health
+- Review logs for errors
+
+**Weekly:**
+- Review and update driver scripts
+- Check for dependency updates
+- Review security logs
+
+**Monthly:**
+- Security updates (passwords, encryption keys)
+- Docker updates
+- Database maintenance
+- Vector DB cleanup
+
+**As Needed:**
+- Docker updates
+- Schema changes
+- Vector DB maintenance
+- EOD processing updates
+
+**Reference Documentation:**
+- **Full Checklist**: `docs/maintainance/MAINTENANCE_ACTIVITIES.md` - Complete maintenance checklist with detailed tasks
+- **EOD Processing**: `docs/maintainance/EOD_BATCH_PROCESSING.md` - Complete EOD batch processing guide
+- **Docker Setup**: `docs/Setup/MASTER_SETUP_GUIDE.md` - Docker maintenance procedures
+- **Requirements Sync**: `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` - Requirements validation
+
+> **Note:** This is a summary. For the complete detailed checklist, see [`docs/maintainance/MAINTENANCE_ACTIVITIES.md`](docs/maintainance/MAINTENANCE_ACTIVITIES.md).
+
+---
+
+## 🎨 Emoji Usage Guide
+
+Emojis are used throughout the project to make output more visually appealing and easier to track.
+
+### PowerShell Scripts
+
+**UTF-8 Encoding Setup:**
+```powershell
+# Set UTF-8 encoding for proper emoji display
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+if ($PSVersionTable.PSVersion.Major -ge 6) {
+    $PSDefaultParameterValues['*:Encoding'] = 'utf8'
+}
+```
+
+**Common Emojis Used:**
+- ✅ **Success/OK**: Used for successful operations
+- ❌ **Error/Failure**: Used for errors and failures
+- ⚠️ **Warning**: Used for warnings and non-critical issues
+- 🔍 **Search/Check**: Used for validation and checking operations
+- 📊 **Data/Metrics**: Used for statistics and metrics
+- 💡 **Tip/Info**: Used for helpful tips and information
+- ⏳ **Waiting/Progress**: Used for waiting states and progress indicators
+- 🩺 **Health Check**: Used for health check operations
+- 🚀 **Start/Launch**: Used for starting operations
+- 📦 **Package/Model**: Used for packages and models
+- 📈 **Metrics/Charts**: Used for metrics and charts
+- 🔬 **Evaluation/Testing**: Used for evaluation and testing operations
+
+### Python Scripts
+
+Python 3 automatically handles UTF-8 encoding. Ensure your terminal supports UTF-8:
+- Windows: Use Windows Terminal or PowerShell 7+ for best emoji support
+- Linux/macOS: Most terminals support UTF-8 by default
+
+**Common Emojis Used in Backend:**
+- ✅ **Success**: Successful operations (model loaded, training complete)
+- ❌ **Error**: Errors and failures
+- ⚠️ **Warning**: Warnings (missing dependencies, fallbacks)
+- 📊 **Training Progress**: Training epochs and progress
+- 🔬 **Evaluation**: Model evaluation operations
+- 📦 **Model/Data**: Models and data loading
+- 📈 **Metrics**: Performance metrics
+- 🚀 **Start**: Starting operations
+
+### Examples
+
+**PowerShell:**
+```powershell
+Write-Host "✅ Docker image built." -ForegroundColor Green
+Write-Host "❌ Failed to build Docker image: $_" -ForegroundColor Red
+Write-Host "⚠️  Docker daemon is not running." -ForegroundColor Yellow
+Write-Host "🔍 Checking if Docker image rebuild is needed..." -ForegroundColor Cyan
+```
+
+**Python:**
+```python
+print("✅ [startup] Loaded Torch scorer from {MODEL_PATH}")
+print("⚠️  [startup] Torch not available or failed to load: {ex}")
+print("📊 epoch {e+1}/{epochs}  loss={total/n:.4f}")
+print("🔬 Evaluating ScorerMLP (Binary Classification)")
+```
+
+### Troubleshooting
+
+**Emojis Not Displaying:**
+1. **PowerShell**: Ensure UTF-8 encoding is set (see setup above)
+2. **Terminal**: Use a modern terminal that supports UTF-8 (Windows Terminal, PowerShell 7+, VS Code integrated terminal)
+3. **Font**: Use a font that supports emojis (e.g., Cascadia Code, Fira Code)
+
+**Encoding Errors:**
+- PowerShell: The UTF-8 setup should handle this automatically
+- Python: Ensure your Python files are saved with UTF-8 encoding
+- Terminal: Check your terminal's encoding settings
+
+### Best Practices
+
+1. **Use emojis consistently**: Use the same emoji for the same type of message
+2. **Don't overuse**: Use emojis to enhance readability, not clutter output
+3. **Test in different terminals**: Ensure emojis work in your target environment
+4. **Provide fallbacks**: If emojis cause issues, they can be easily removed or replaced
+
+**When Adding New Emojis:**
+1. **PowerShell**: Add UTF-8 encoding setup at the beginning
+2. **Python**: No special setup needed, but test in your target terminal
+3. **Choose appropriate emojis**: Use emojis that clearly convey the message type
+4. **Test**: Verify emojis display correctly in your development environment
 
 ---
 

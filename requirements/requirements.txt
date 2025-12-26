@@ -71,6 +71,29 @@ tokenizers==0.20.3               # Fast tokenizer backend
 
 
 ############################
+# 5.1. TECHNICAL INDICATORS (Hybrid Approach)
+############################
+
+# TA-Lib: C-based library for high-performance real-time indicator calculation
+# - Used for: Real-time low-latency indicator calculations (<1ms per indicator)
+# - Performance: Fastest option (C implementation)
+# - Indicators: 150+ standard technical indicators (RSI, MACD, ADX, ATR, etc.)
+# - Integration: Native C library, ideal for Qt6 C++ backend integration
+# - Use case: Production real-time trading signals, performance-critical paths
+TA-Lib==0.6.8                    # Technical Analysis Library (C-based, high performance)
+                                  # Note: Local Windows uses pre-built wheel (0.6.8)
+                                  # Docker will install from PyPI (0.6.8)
+
+# pandas-ta: Pure Python technical analysis library
+# - Used for: Unique indicators, ML feature engineering, batch processing
+# - Performance: Good (NumPy-based, ~1-5ms per indicator)
+# - Indicators: 100+ indicators including modern/unique ones
+# - Integration: Pandas DataFrame native, easy Python development
+# - Use case: Development, ML feature engineering, indicators not in TA-Lib
+pandas-ta==0.4.71b0              # Pandas Technical Analysis (Python-based, flexible) - Requires Python 3.12+
+
+
+############################
 # 6. DEVELOPMENT + TESTING
 ############################
 

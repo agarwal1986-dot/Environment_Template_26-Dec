@@ -26,7 +26,7 @@ This document explains what each documentation file is for and when to use it.
 
 ---
 
-### 2. `docs/Day_By_Day_Development_Plan.md`
+### 2. `docs/Planning_Documents/Day_By_Day_Development_Plan.md`
 **Purpose:** Detailed development roadmap with daily tasks
 **When to use:**
 - Planning development sprints
@@ -45,7 +45,7 @@ This document explains what each documentation file is for and when to use it.
 
 ---
 
-### 3. `docs/Detailed_Solution_Doc_V01.md`
+### 3. `docs/Planning_Documents/Detailed_Solution_Doc_V01.md`
 **Purpose:** Comprehensive technical architecture and design document
 **When to use:**
 - Understanding system architecture
@@ -68,7 +68,7 @@ This document explains what each documentation file is for and when to use it.
 
 ## 🔧 Setup & Configuration Guides
 
-### 4. `docs/MASTER_SETUP_GUIDE.txt`
+### 4. `docs/Setup/MASTER_SETUP_GUIDE.md`
 **Purpose:** Complete Windows installation guide
 **When to use:**
 - First-time Windows setup
@@ -83,72 +83,42 @@ This document explains what each documentation file is for and when to use it.
 - Qt6 installation
 - Project initialization
 
+**Note:** Converted from `.txt` to `.md` format for consistency with other documentation.
+
 **Who uses it:** New developers, system administrators
 
 ---
 
-### 5. `docs/CUDA_SETUP.md`
-**Purpose:** CUDA/GPU configuration guide
+### 5. `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` (includes Version Alignment & Dependency Flow)
+**Purpose:** Complete guide for requirements synchronization, dependency flow, and version alignment
 **When to use:**
-- Setting up GPU acceleration
-- Troubleshooting CUDA issues
-- Switching between CPU and CUDA modes
-- Verifying GPU access
-
-**Contains:**
-- Prerequisites (hardware/software)
-- nvidia-docker2 installation
-- Configuration options
-- Verification steps
-- Troubleshooting guide
-- Performance comparison
-
-**Who uses it:** Developers using GPU for ML inference
-
-**Note:** CUDA is now DEFAULT for desktop builds. See this guide to verify setup.
-
----
-
-### 6. `docs/VERSION_ALIGNMENT.md`
-**Purpose:** Dependency version consistency documentation
-**When to use:**
-- Updating dependencies
+- Adding or updating dependencies
+- Understanding how dependencies flow from source to installation
 - Troubleshooting version conflicts
-- Understanding version alignment strategy
 - Verifying consistency across files
+- Understanding Poetry vs requirements.txt
 
 **Contains:**
-- Critical dependency versions (NumPy, PyTorch)
-- Version control strategy
-- Verification checklist
+- Dependency flow diagrams
+- File roles (pyproject.toml, requirements.txt, build_requirements/)
+- Version alignment (NumPy, PyTorch)
+- Synchronization flow
+- Adding new dependencies
+- Validation checklist
 - Common issues and fixes
 
-**Who uses it:** Developers updating dependencies, troubleshooting version issues
+**Who uses it:** Developers managing dependencies, troubleshooting version issues
 
 ---
 
-### 7. `docs/WSL2_GPU_SETUP.md`
-**Purpose:** Complete guide for setting up WSL2 GPU passthrough on Windows
+### 6. `docs/Setup/CUDA_SETUP.md` (includes WSL2 GPU Setup & CPU vs GPU Trade-offs)
+**Purpose:** Complete guide for CUDA/GPU setup, WSL2 GPU passthrough, and CPU vs GPU performance analysis
 **When to use:**
-- Configuring GPU access in WSL2
+- Setting up CUDA/GPU support
+- Configuring GPU access in WSL2 (Windows)
 - Troubleshooting GPU passthrough issues
 - Enabling NVIDIA GPU in Docker containers
 - Verifying GPU availability
-
-**Contains:**
-- Step-by-step WSL2 GPU setup
-- NVIDIA driver installation
-- Docker Desktop configuration
-- Verification steps
-- Troubleshooting guide
-
-**Who uses it:** Developers setting up GPU on Windows with WSL2
-
----
-
-### 8. `docs/CPU_VS_GPU_TRADEOFFS.md`
-**Purpose:** Comprehensive CPU vs GPU performance analysis and decision guide
-**When to use:**
 - Deciding between CPU and GPU for deployment
 - Understanding performance trade-offs
 - Evaluating real-time signal generation performance
@@ -156,19 +126,29 @@ This document explains what each documentation file is for and when to use it.
 - Analyzing latency and throughput
 
 **Contains:**
-- Real-time signal generation performance breakdown
-- Orders per second capability analysis
-- Hot/Cold architecture impact
-- Training performance comparison
-- Cost-benefit analysis
-- Decision matrix and recommendations
-- Performance benchmarks
+- **Table of Contents** - Complete index for easy navigation
+- CUDA installation steps
+- WSL2 GPU setup (Windows-specific)
+- NVIDIA driver installation
+- Docker Desktop configuration
+- Verification steps
+- **CPU vs GPU Performance Analysis** (comprehensive):
+  - Executive summary and decision matrix
+  - Real-time signal generation performance
+  - Throughput analysis and latency percentiles
+  - Hot/Cold architecture impact
+  - Training performance comparison
+  - Cost-benefit analysis
+  - Recommendations by use case
+  - Performance benchmarks
+  - Migration path
+- Troubleshooting guide
 
-**Who uses it:** Architects, DevOps, developers making hardware decisions
+**Who uses it:** Developers setting up GPU, architects, DevOps, developers making hardware decisions
 
 ---
 
-### 9. `docs/ML_SCRIPTS_SEQUENCE.md`
+### 7. `docs/Project_Documents/ML_SCRIPTS_SEQUENCE.md`
 **Purpose:** Guide for training and evaluating ML models
 **When to use:**
 - Training ScorerMLP or TSMixer models
@@ -179,23 +159,153 @@ This document explains what each documentation file is for and when to use it.
 **Contains:**
 - Step-by-step training instructions
 - Evaluation workflow
-- Helper script usage (`backend/ml/RUN_ML_TRAINING.ps1`)
+- Test script usage (`scripts/backend/ml/TEST_ML_TRAINING.ps1` - uses synthetic data for testing only)
 - Module files vs executable scripts explanation
 - Troubleshooting guide
 
 **Who uses it:** ML engineers, developers working with models
 
 **Key Files:**
-- `backend/ml/RUN_ML_TRAINING.ps1` - Helper script (automates full workflow)
-- `backend/ml/train_torch_mlp.py` - Train ScorerMLP
-- `backend/ml/train_tsmixer.py` - Train TSMixer
-- `backend/ml/eval_tsmixer_torch_mlp.py` - Evaluate both models
+- `scripts/backend/ml/TEST_ML_TRAINING.ps1` - Test script (automates full workflow with synthetic data - for testing only)
+- `scripts/backend/ml/TRAIN_EVAL/train_torch_mlp.py` - Train ScorerMLP (supports CSV data)
+- `scripts/backend/ml/TRAIN_EVAL/train_tsmixer.py` - Train TSMixer (supports CSV data)
+- `scripts/backend/ml/TRAIN_EVAL/eval_tsmixer_torch_mlp.py` - Evaluate both models (supports real validation data)
+- `scripts/backend/ml/MASTER_BACKEND_DO_NOT_EXECUTE_MANUALLY/torch_mlp.py` - ScorerMLP model definition (module, do not execute)
+- `scripts/backend/ml/MASTER_BACKEND_DO_NOT_EXECUTE_MANUALLY/tsmixer_mlp.py` - TSMixer model definition (module, do not execute)
+
+---
+
+### 8. `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md`
+**Purpose:** Complete guide for hybrid technical indicators (TA-Lib + pandas-ta)
+**When to use:**
+- Understanding technical indicators architecture
+- Implementing real-time indicator calculations
+- ML feature engineering with indicators
+- EOD batch processing
+- Choosing between TA-Lib and pandas-ta
+
+**Contains:**
+- Hybrid strategy explanation
+- Library comparison and performance benchmarks
+- Implementation architecture
+- Code examples for real-time, ML, and batch modes
+- Best practices and migration guide
+- Changelog section
+
+**Who uses it:** Developers implementing technical analysis, ML engineers, system architects
+
+**Related Files:**
+- `backend/features/technical_indicators.py` - Implementation module
+- `docs/maintainance/EOD_BATCH_PROCESSING.md` - EOD processing details
+
+---
+
+### 9. `docs/maintainance/EOD_BATCH_PROCESSING.md`
+**Purpose:** End-of-day batch processing architecture for daily candles
+**When to use:**
+- Understanding EOD processing workflow
+- Implementing daily candle processing
+- Storing indicators in vector DB and hot DB
+- Batch processing optimization
+
+**Contains:**
+- EOD processing flow diagrams
+- Why TA-Lib for batch processing
+- Data storage structure
+- Performance metrics
+- Code examples
+
+**Who uses it:** Developers implementing EOD workflows, system architects
+
+**Related Files:**
+- `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md` - Technical indicators guide
+
+---
+
+### 10. `docs/Setup/LOCAL_INSTALLATION_GUIDE.md`
+**Purpose:** Guide for installing TA-Lib, FAISS, and WebSocket client locally for low-latency trading
+**When to use:**
+- Setting up local components for <1ms latency
+- Installing TA-Lib with Visual Studio C++ Build Tools
+- Moving FAISS from Docker to local
+- Configuring WebSocket client for direct connection
+**Contains:**
+- Step-by-step TA-Lib installation (C library + Python bindings)
+- FAISS local installation and verification
+- WebSocket client setup for Qt6 integration
+- Performance comparison (Docker vs Local)
+- Code examples for local usage
+- Troubleshooting guide
+**Who uses it:** Developers setting up low-latency trading environment
+**Related Files:**
+- `scripts/setup/install_talib_local.ps1` - TA-Lib installation helper
+- `scripts/validation_scripts/verify_local_components.ps1` - Component verification script
+- `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md` - TA-Lib usage guide
+
+---
+- `pyproject.toml` is source of truth (used by Poetry)
+- `requirements/requirements.txt` is documentation only
+- `build_requirements/` is generated from Poetry for Docker
+
+---
+
+**Purpose:** Comprehensive guide for keeping all requirement files synchronized
+**When to use:**
+- Adding new dependencies or groups
+- Ensuring exported files are up-to-date
+- Troubleshooting sync issues
+- Understanding the complete sync workflow
+
+**Contains:**
+- Synchronization flow diagrams
+- Step-by-step guide for adding dependencies
+- Robust error handling explanation
+- Validation checklist
+- Common issues and fixes
+- Best practices
+
+**Who uses it:** Developers adding dependencies, maintaining the project, troubleshooting sync issues
+
+**Key Features:**
+- ✅ Automatic fallback handling
+- ✅ Dynamic group detection
+- ✅ Comprehensive validation
+- ✅ Future-proof architecture
+
+**Related Files:**
+- `scripts/setup/export_requirements_for_docker.ps1` - Export script
+- `scripts/validation_scripts/validate_requirements_sync.ps1` - Validation script
+- `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` - Dependency flow, version alignment, and sync details
+
+---
+
+### 11. `docs/Project_Documents/QT6_GUI_ARCHITECTURE.md`
+**Purpose:** Qt6 desktop GUI architecture and deployment clarification
+**When to use:**
+- Understanding where Qt6 GUI runs
+- Clarifying Qt6 vs Docker containers
+- Understanding connection flow
+- Planning Qt6 GUI development
+
+**Contains:**
+- Architecture diagrams
+- Qt6 GUI deployment (native Windows app)
+- Connection flow to backend
+- Component comparison
+- Common questions answered
+
+**Who uses it:** Qt6 developers, system architects, developers understanding the full stack
+
+**Key Clarification:**
+- Qt6 GUI runs as **native desktop application** (NOT in Docker)
+- pgAdmin is **web-based database tool** (separate from Qt6)
+- Qt6 connects to API container via HTTP/WebSocket
 
 ---
 
 ## 🛠️ Utility & Reference Guides
 
-### 10. `docs/git_guide.txt`
+### 12. `docs/git_guide.md`
 **Purpose:** Comprehensive Git command reference
 **When to use:**
 - Learning Git commands
@@ -214,7 +324,7 @@ This document explains what each documentation file is for and when to use it.
 
 ---
 
-### 11. `docs/Maintanance Activies.txt`
+### 13. `docs/maintainance/MAINTENANCE_ACTIVITIES.md`
 **Purpose:** Regular maintenance checklist
 **When to use:**
 - Weekly/monthly maintenance reviews
@@ -223,13 +333,35 @@ This document explains what each documentation file is for and when to use it.
 - Keeping system up-to-date
 
 **Contains:**
-- Password rotation
-- Encryption key updates
-- Docker updates
-- Vector DB maintenance
-- Driver script updates
+- Security updates (password rotation, encryption keys)
+- Infrastructure updates (Docker, database schema)
+- Data management (Vector DB, EOD processing)
+- Development workflow maintenance
+- Maintenance schedule (daily, weekly, monthly)
 
 **Who uses it:** System administrators, DevOps
+
+**Note:** A summary is also available in `README.md` → Maintenance section
+
+---
+
+### 14. Emoji Usage Guide (in README.md)
+**Purpose:** Emoji usage guidelines for scripts
+**When to use:**
+- Understanding emoji conventions in scripts
+- Troubleshooting emoji display issues
+- Adding emojis to new scripts
+
+**Contains:**
+- Emoji usage guide (PowerShell and Python)
+- UTF-8 encoding setup
+- Common emojis used
+- Examples and troubleshooting
+- Best practices
+
+**Location:** `README.md` → Emoji Usage Guide section
+
+**Who uses it:** Developers working on scripts
 
 ---
 
@@ -249,19 +381,7 @@ This document explains what each documentation file is for and when to use it.
 
 ## 🗂️ Archive Files
 
-### `docs/Archieve/` (Note: typo in folder name)
-**Purpose:** Historical/archived documents
-**When to use:**
-- Reference for old architecture decisions
-- Historical context
-- Legacy documentation
-
-**Contains:**
-- Old architecture documents (.docx, .pdf)
-- Previous design iterations
-- Historical planning documents
-
-**Who uses it:** Reference only, not for active development
+**Note:** Archive folder has been removed. All historical documents were fully covered in active markdown documentation and have been deleted to reduce maintenance burden. Historical context is preserved in active documentation files.
 
 ---
 
@@ -270,16 +390,23 @@ This document explains what each documentation file is for and when to use it.
 | I want to... | Use this file |
 |--------------|---------------|
 | Set up the project for the first time | `README.md` → Quick Start section |
-| Understand the architecture | `docs/Detailed_Solution_Doc_V01.md` |
-| Plan development tasks | `docs/Day_By_Day_Development_Plan.md` |
-| Install on Windows | `docs/MASTER_SETUP_GUIDE.txt` |
-| Set up GPU/CUDA | `docs/CUDA_SETUP.md` |
-| Set up WSL2 GPU | `docs/WSL2_GPU_SETUP.md` |
-| Decide CPU vs GPU | `docs/CPU_VS_GPU_TRADEOFFS.md` |
-| Update dependencies | `docs/VERSION_ALIGNMENT.md` |
-| Train/evaluate ML models | `docs/ML_SCRIPTS_SEQUENCE.md` |
-| Learn Git commands | `docs/git_guide.txt` |
-| Do maintenance tasks | `docs/Maintanance Activies.txt` |
+| Understand the architecture | `docs/Planning_Documents/Detailed_Solution_Doc_V01.md` |
+| Plan development tasks | `docs/Planning_Documents/Day_By_Day_Development_Plan.md` |
+| Add new dependencies | `docs/REQUIREMENTS_SYNC_GUIDE.md` |
+| Validate requirements sync | `scripts/validation_scripts/validate_requirements_sync.ps1` |
+| Install on Windows | `docs/Setup/MASTER_SETUP_GUIDE.md` |
+| Set up GPU/CUDA | `docs/Setup/CUDA_SETUP.md` |
+| Set up GPU/CUDA (including WSL2) | `docs/Setup/CUDA_SETUP.md` |
+| Decide CPU vs GPU | `docs/Setup/CUDA_SETUP.md` |
+| Add/update dependencies | `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` |
+| Train/evaluate ML models | `docs/Project_Documents/ML_SCRIPTS_SEQUENCE.md` |
+| Use technical indicators | `docs/Project_Documents/TECHNICAL_INDICATORS_HYBRID_GUIDE.md` |
+| Implement EOD processing | `docs/maintainance/EOD_BATCH_PROCESSING.md` |
+| Understand dependency flow | `docs/Setup/REQUIREMENTS_SYNC_GUIDE.md` |
+| Understand Qt6 GUI architecture | `docs/Project_Documents/QT6_GUI_ARCHITECTURE.md` |
+| Learn Git commands | `docs/GIT_GUIDE.md` |
+| Do maintenance tasks | `docs/maintainance/MAINTENANCE_ACTIVITIES.md` (or `README.md` → Maintenance section) |
+| Understand emoji usage | `README.md` → Emoji Usage Guide section |
 | Run setup script | `README.md` → Driver Scripts section |
 
 ---
@@ -289,10 +416,10 @@ This document explains what each documentation file is for and when to use it.
 ### When to Update Documentation
 
 1. **README.md**: Update when adding features, changing setup, or architecture changes
-2. **Day_By_Day_Development_Plan.md**: Update weekly as tasks are completed
-3. **Detailed_Solution_Doc_V01.md**: Update when architecture changes
-4. **CUDA_SETUP.md**: Update when CUDA configuration changes
-5. **VERSION_ALIGNMENT.md**: Update when dependency versions change
+2. **Planning_Documents/Day_By_Day_Development_Plan.md**: Update weekly as tasks are completed
+3. **Planning_Documents/Detailed_Solution_Doc_V01.md**: Update when architecture changes
+4. **Setup/CUDA_SETUP.md**: Update when CUDA configuration changes
+5. **Setup/REQUIREMENTS_SYNC_GUIDE.md**: Update when dependency versions or flow changes
 
 ### Documentation Standards
 
@@ -307,11 +434,51 @@ This document explains what each documentation file is for and when to use it.
 ## 🔄 Consolidation Opportunities
 
 **Potential Consolidations:**
-- `CUDA_SETUP.md` and `CUDA_DEFAULT_SETUP.md` → Merged into single `CUDA_SETUP.md`
-- Consider moving archive files to a separate `archive/` folder
+- `CUDA_SETUP.md` and `CUDA_DEFAULT_SETUP.md` → Merged into single `CUDA_SETUP.md` (already done)
+
+---
+
+## 📝 Documentation Standards
+
+### Changelog Sections
+
+**Going Forward:** Each documentation file should include a **Changelog** section at the end to track:
+- Version history
+- What changed in each version
+- Migration steps
+- Files modified/added
+- Verification checklists
+
+**Example Structure:**
+```markdown
+## 📝 Changelog
+
+### Version X.X - YYYY-MM-DD
+**Branch:** branch-name
+
+#### ✅ What Changed
+- Feature additions
+- Updates to existing features
+- Documentation improvements
+
+#### ❌ What Did NOT Change
+- Clarifications about what wasn't modified
+
+#### 🔄 Migration Steps
+- Step-by-step upgrade instructions
+
+#### 📝 Files Changed Summary
+- List of modified and new files
+```
+
+**Benefits:**
+- Easy to track changes per document
+- Clear migration paths
+- Historical context preserved
+- Better version control
 
 ---
 
 ## Last Updated
-2025-01-27 - Added CPU vs GPU trade-offs guide and WSL2 GPU setup guide
+2025-01-27 - Added technical indicators guides, EOD processing guide, and documentation standards
 

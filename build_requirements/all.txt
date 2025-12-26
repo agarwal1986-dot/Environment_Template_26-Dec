@@ -1,7 +1,0 @@
--r base.txt
--r api.txt
--r db-postgres.txt
--r vector.txt
--r ml-light.txt
--r dev.txt
--r broker-mstock.txt

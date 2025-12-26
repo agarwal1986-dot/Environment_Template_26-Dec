@@ -6,6 +6,7 @@ secrets/
 
 # 🐍 Virtual environments & env files
 .venv/
+.venv*/
 .env
 
 # 🐍 Python cache
@@ -27,8 +28,8 @@ Thumbs.db
 # 📦 Build artifacts
 dist/
 build/
-build_requirements/
-build_requirements/.last_export_hash
+requirements/auto_generated/
+requirements/auto_generated/.last_export_hash
 
 # 📂 Embedded repos
 pytradingapi-typeA/

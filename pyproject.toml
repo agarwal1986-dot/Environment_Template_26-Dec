@@ -17,15 +17,17 @@
 #     * db: PostgreSQL drivers and ORM (psycopg, SQLAlchemy, Alembic)
 #     * vector: Vector database clients (Qdrant, FAISS)
 #     * ml: Machine learning libraries (pandas, scikit-learn, transformers)
+#     * indicators: Technical analysis libraries (TA-Lib, pandas-ta)
 #     * dev: Development tools (pytest, mypy, ruff, black)
 #   - Tool configurations (ruff, mypy, pytest)
 #   - Build configuration for packaging
 #
 # DEPENDENCY GROUPS:
 #   Groups allow installing subsets of dependencies:
-#     poetry install --with api,db,vector,ml,dev  # All groups
+#     poetry install --with api,db,vector,ml,indicators,dev  # All groups
 #     poetry install --with api                   # API only
 #     poetry install --with ml                    # ML only
+#     poetry install --with indicators            # Technical indicators only
 #
 # BROKER INTEGRATION:
 #   - mStock Trading API Type-A (REST API for orders)
@@ -34,7 +36,7 @@
 #
 # USAGE:
 #   Install dependencies:
-#     poetry install --with api,db,vector,ml,dev
+#     poetry install --with api,db,vector,ml,indicators,dev
 #
 #   Add new dependency:
 #     poetry add <package> --group <group-name>
@@ -60,14 +62,15 @@ readme = "README.md"
 
 # recommended for application projects (not publishing a library)
 # package-mode = false
-packages = [{ include = "backend" }]
+# Updated to reflect backend moved to scripts/backend/
+packages = [{ include = "scripts/backend", from = "." }]
 
 # Require the export plugin (documented project requirement)
 [tool.poetry.requires-plugins]
 poetry-plugin-export = ">=1.8"
 
 [tool.poetry.dependencies]
-python = ">=3.11,<3.15"
+python = ">=3.12,<3.15"
 requests = ">=2.32.5,<3"
 python-dotenv = "1.2.1"
 pydantic = "2.9.2"
@@ -98,12 +101,20 @@ scipy = "1.16.3"
 joblib = "1.5.2"
 protobuf = "4.25.3"
 torch = "2.9.1"
-numpy = "2.0.0"
+numpy = ">=2.2.6,<3.0.0"
 scikit-learn = "1.8.0"
 transformers = "4.46.3"
 sentence-transformers = "3.0.1"
 safetensors = "0.7.0"
 tokenizers = "0.20.3"
+
+[tool.poetry.group.indicators.dependencies]
+# TA-Lib: Installed via pre-built wheel (0.6.8) for Windows
+# For local: Use wheel file (ta_lib-0.6.8-cp312-cp312-win_amd64.whl)
+# For Docker: Poetry will install from PyPI (may use different version)
+# Version 0.6.8 is installed locally and works correctly
+TA-Lib = "0.6.8"
+pandas-ta = "^0.4.71b0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "8.3.5"
