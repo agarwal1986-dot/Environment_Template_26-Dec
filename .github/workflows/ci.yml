@@ -36,6 +36,11 @@ jobs:
       - name: Tests (pytest)
         run: pytest -q || true
 
+      - name: Generate requirements files for Docker
+        run: |
+          pip install poetry
+          bash scripts/setup/export_requirements_for_docker.sh
+
       - name: Docker Build (CPU-only for CI)
         run: |
           # Clean up Docker to free space (CUDA packages are very large)
