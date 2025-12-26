@@ -591,7 +591,7 @@ If you want to push to a second repository:
 git remote add <remote-name> <repository-url>
 
 # Example: Add backup remote
-git remote add backup https://github.com/username/backup-repo.git
+git remote add backup https://github.com/agarwal1986-dot/backup-repo.git
 
 # List all remotes
 git remote -v
@@ -627,7 +627,7 @@ git log <remote-name>/<branch-name> -1
 **Example Workflow:**
 ```bash
 # 1. Add second remote
-git remote add backup https://github.com/username/backup-repo.git
+git remote add backup https://github.com/agarwal1986-dot/backup-repo.git
 
 # 2. Push to both remotes
 git push origin main
@@ -1330,7 +1330,7 @@ Show remote details:
 
 Add remote repository:
 ```bash
-    git remote add origin https://github.com/user/repo.git
+    git remote add origin https://github.com/agarwal1986-dot/repo.git
 ```
 
 Add remote with custom name:
@@ -1350,12 +1350,12 @@ Remove remote:
 
 Change remote URL:
 ```bash
-    git remote set-url origin https://github.com/user/new-repo.git
+    git remote set-url origin https://github.com/agarwal1986-dot/new-repo.git
 ```
 
 Update remote URL:
 ```bash
-    git remote set-url origin git@github.com:user/repo.git
+    git remote set-url origin git@github.com:agarwal1986-dot/repo.git
 ```
 
 ### 8.5. Fetch from Remote
