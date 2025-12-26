@@ -85,7 +85,7 @@ def load_data_or_synthetic(
         try:
             import pandas as pd
 
-            df = pd.read_csv(csv_path)
+            _ = pd.read_csv(csv_path)  # Read CSV but not yet implemented
             # TODO: Implement CSV parsing based on your actual data format
             # For now, this is a placeholder - adjust based on your CSV structure
             # Example expected format:
@@ -93,20 +93,20 @@ def load_data_or_synthetic(
             #   - Rows: samples
             #   - Need to reshape into (n, length, channels) for X and (n, horizon) for y
 
-            print(f"⚠️  CSV loading not yet implemented. Using synthetic data.")
+            print("⚠️  CSV loading not yet implemented. Using synthetic data.")
             print(f"   CSV file found at: {csv_path}")
-            print(f"   Please implement CSV parsing based on your data format.")
+            print("   Please implement CSV parsing based on your data format.")
             # Fall through to synthetic data generation
         except Exception as e:
             print(f"⚠️  Error loading CSV: {e}")
-            print(f"   Falling back to synthetic data.")
+            print("   Falling back to synthetic data.")
             # Fall through to synthetic data generation
 
     # Generate synthetic data (fallback or default)
     rng = np.random.default_rng(7)
-    X = rng.normal(0, 1, size=(n, length, channels)).astype("float32")
+    x = rng.normal(0, 1, size=(n, length, channels)).astype("float32")
     y = rng.normal(0, 1, size=(n, horizon)).astype("float32")
-    return torch.from_numpy(X), torch.from_numpy(y)
+    return torch.from_numpy(x), torch.from_numpy(y)
 
 
 if __name__ == "__main__":
