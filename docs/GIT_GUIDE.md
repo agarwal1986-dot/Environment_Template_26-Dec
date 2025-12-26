@@ -244,6 +244,74 @@ git add *
 
 ---
 
+#### Remove Files from Staging (Unstage)
+
+**If you accidentally staged files you don't want to commit:**
+
+```bash
+# Unstage a specific file (remove from staging, keep changes in working directory)
+git restore --staged <file-name>
+
+# Or (older syntax, still works)
+git reset HEAD <file-name>
+```
+
+**Examples:**
+```bash
+# Unstage a single file
+git restore --staged docs/git_guide.md
+
+# Unstage multiple files
+git restore --staged file1.txt file2.txt
+
+# Unstage all files (remove everything from staging)
+git restore --staged .
+
+# Or
+git reset HEAD .
+```
+
+**What happens:**
+- File is **removed from staging area** (won't be committed)
+- **Changes are kept** in your working directory (not lost)
+- File returns to "modified" or "untracked" status
+- You can review with `git status` before committing
+
+**Verify unstaging worked:**
+```bash
+# Check status - file should show as "modified" or "untracked" (not staged)
+git status
+
+# See what's still staged
+git diff --staged
+```
+
+**Common scenarios:**
+- Accidentally staged sensitive files (`.env`, passwords)
+- Staged files that aren't ready yet
+- Want to commit files separately
+- Need to review changes before committing
+
+**Example workflow:**
+```bash
+# 1. Stage everything
+git add -A --renormalize
+
+# 2. Check what's staged
+git status
+
+# 3. Oops! Don't want to commit .env file
+git restore --staged .env
+
+# 4. Verify .env is no longer staged
+git status
+
+# 5. Now commit only the files you want
+git commit -m "Update documentation"
+```
+
+---
+
 ### Step 6: Verify Staged Changes
 
 ```bash
@@ -253,8 +321,23 @@ git status
 # See detailed diff of staged changes
 git diff --staged
 
-# Or shorter
+# Or shorter (same command)
 git diff --cached
+```
+
+**How to exit the diff view:**
+- Press **`q`** (quit) - This exits the pager and returns to command prompt
+- Press **`Q`** (also works)
+- **Note:** `git diff` uses a pager (like `less`) that shows output page by page
+- Use arrow keys or spacebar to scroll, then press `q` to exit
+
+**Alternative: View diff without pager (all at once):**
+```bash
+# View diff and exit immediately (no pager)
+git --no-pager diff --staged
+
+# Or disable pager for this session
+git config --global core.pager ""
 ```
 
 **What to verify:**
