@@ -40,13 +40,15 @@
 #   - Batch processing: TA-Lib is 3-4x faster for bulk calculations
 # ============================================================================
 
-from typing import Literal, Optional, Union
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 
 # Try to import both libraries with graceful fallback
 try:
     import talib
+
     HAS_TALIB = True
 except ImportError:
     HAS_TALIB = False
@@ -54,6 +56,7 @@ except ImportError:
 
 try:
     import pandas_ta as ta
+
     HAS_PANDAS_TA = True
 except ImportError:
     HAS_PANDAS_TA = False
@@ -90,8 +93,8 @@ class TechnicalIndicators:
     def __init__(
         self,
         prefer: Literal["talib", "pandas-ta", "auto"] = "auto",
-        mode: Literal["realtime", "ml", "batch"] = "realtime"
-    ):
+        mode: Literal["realtime", "ml", "batch"] = "realtime",
+    ) -> None:
         """
         Initialize technical indicators handler.
 
@@ -134,11 +137,7 @@ class TechnicalIndicators:
     # Real-Time Indicators (TA-Lib Preferred)
     # ============================================================
 
-    def rsi(
-        self,
-        close: np.ndarray,
-        period: int = 14
-    ) -> np.ndarray:
+    def rsi(self, close: np.ndarray, period: int = 14) -> np.ndarray:
         """
         Calculate RSI (Relative Strength Index).
 
@@ -166,18 +165,14 @@ class TechnicalIndicators:
         if self.use_talib:
             return talib.RSI(close, timeperiod=period)
         elif self.use_pandas_ta:
-            df = pd.DataFrame({'close': close})
-            result = ta.rsi(df['close'], length=period)
-            return result.values if hasattr(result, 'values') else result
+            df = pd.DataFrame({"close": close})
+            result = ta.rsi(df["close"], length=period)
+            return result.values if hasattr(result, "values") else result
         else:
             raise RuntimeError("No library available for RSI calculation")
 
     def macd(
-        self,
-        close: np.ndarray,
-        fastperiod: int = 12,
-        slowperiod: int = 26,
-        signalperiod: int = 9
+        self, close: np.ndarray, fastperiod: int = 12, slowperiod: int = 26, signalperiod: int = 9
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Calculate MACD (Moving Average Convergence Divergence).
@@ -205,39 +200,21 @@ class TechnicalIndicators:
         """
         if self.use_talib:
             macd, signal, histogram = talib.MACD(
-                close,
-                fastperiod=fastperiod,
-                slowperiod=slowperiod,
-                signalperiod=signalperiod
+                close, fastperiod=fastperiod, slowperiod=slowperiod, signalperiod=signalperiod
             )
             return macd, signal, histogram
         elif self.use_pandas_ta:
-            df = pd.DataFrame({'close': close})
-            result = ta.macd(
-                df['close'],
-                fast=fastperiod,
-                slow=slowperiod,
-                signal=signalperiod
-            )
+            df = pd.DataFrame({"close": close})
+            result = ta.macd(df["close"], fast=fastperiod, slow=slowperiod, signal=signalperiod)
             # pandas-ta returns DataFrame with multiple columns
-            macd_col = f'MACD_{fastperiod}_{slowperiod}_{signalperiod}'
-            signal_col = f'MACDs_{fastperiod}_{slowperiod}_{signalperiod}'
-            hist_col = f'MACDh_{fastperiod}_{slowperiod}_{signalperiod}'
-            return (
-                result[macd_col].values,
-                result[signal_col].values,
-                result[hist_col].values
-            )
+            macd_col = f"MACD_{fastperiod}_{slowperiod}_{signalperiod}"
+            signal_col = f"MACDs_{fastperiod}_{slowperiod}_{signalperiod}"
+            hist_col = f"MACDh_{fastperiod}_{slowperiod}_{signalperiod}"
+            return (result[macd_col].values, result[signal_col].values, result[hist_col].values)
         else:
             raise RuntimeError("No library available for MACD calculation")
 
-    def atr(
-        self,
-        high: np.ndarray,
-        low: np.ndarray,
-        close: np.ndarray,
-        period: int = 14
-    ) -> np.ndarray:
+    def atr(self, high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
         """
         Calculate ATR (Average True Range).
 
@@ -262,23 +239,13 @@ class TechnicalIndicators:
         if self.use_talib:
             return talib.ATR(high, low, close, timeperiod=period)
         elif self.use_pandas_ta:
-            df = pd.DataFrame({
-                'high': high,
-                'low': low,
-                'close': close
-            })
-            result = ta.atr(df['high'], df['low'], df['close'], length=period)
-            return result.values if hasattr(result, 'values') else result
+            df = pd.DataFrame({"high": high, "low": low, "close": close})
+            result = ta.atr(df["high"], df["low"], df["close"], length=period)
+            return result.values if hasattr(result, "values") else result
         else:
             raise RuntimeError("No library available for ATR calculation")
 
-    def adx(
-        self,
-        high: np.ndarray,
-        low: np.ndarray,
-        close: np.ndarray,
-        period: int = 14
-    ) -> np.ndarray:
+    def adx(self, high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 14) -> np.ndarray:
         """
         Calculate ADX (Average Directional Index).
 
@@ -303,22 +270,14 @@ class TechnicalIndicators:
         if self.use_talib:
             return talib.ADX(high, low, close, timeperiod=period)
         elif self.use_pandas_ta:
-            df = pd.DataFrame({
-                'high': high,
-                'low': low,
-                'close': close
-            })
-            result = ta.adx(df['high'], df['low'], df['close'], length=period)
-            return result.values if hasattr(result, 'values') else result
+            df = pd.DataFrame({"high": high, "low": low, "close": close})
+            result = ta.adx(df["high"], df["low"], df["close"], length=period)
+            return result.values if hasattr(result, "values") else result
         else:
             raise RuntimeError("No library available for ADX calculation")
 
     def bollinger_bands(
-        self,
-        close: np.ndarray,
-        period: int = 20,
-        nbdevup: float = 2.0,
-        nbdevdn: float = 2.0
+        self, close: np.ndarray, period: int = 20, nbdevup: float = 2.0, nbdevdn: float = 2.0
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Calculate Bollinger Bands.
@@ -346,24 +305,15 @@ class TechnicalIndicators:
             ...     print("Price above upper Bollinger Band - potential reversal")
         """
         if self.use_talib:
-            upper, middle, lower = talib.BBANDS(
-                close,
-                timeperiod=period,
-                nbdevup=nbdevup,
-                nbdevdn=nbdevdn
-            )
+            upper, middle, lower = talib.BBANDS(close, timeperiod=period, nbdevup=nbdevup, nbdevdn=nbdevdn)
             return upper, middle, lower
         elif self.use_pandas_ta:
-            df = pd.DataFrame({'close': close})
-            result = ta.bbands(
-                df['close'],
-                length=period,
-                std=nbdevup
-            )
+            df = pd.DataFrame({"close": close})
+            result = ta.bbands(df["close"], length=period, std=nbdevup)
             return (
-                result[f'BBU_{period}_{nbdevup}'].values,
-                result[f'BBM_{period}_{nbdevup}'].values,
-                result[f'BBL_{period}_{nbdevup}'].values
+                result[f"BBU_{period}_{nbdevup}"].values,
+                result[f"BBM_{period}_{nbdevup}"].values,
+                result[f"BBL_{period}_{nbdevup}"].values,
             )
         else:
             raise RuntimeError("No library available for Bollinger Bands")
@@ -373,12 +323,7 @@ class TechnicalIndicators:
     # ============================================================
 
     def supertrend(
-        self,
-        high: np.ndarray,
-        low: np.ndarray,
-        close: np.ndarray,
-        period: int = 10,
-        multiplier: float = 3.0
+        self, high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int = 10, multiplier: float = 3.0
     ) -> tuple[np.ndarray, np.ndarray]:
         """
         Calculate SuperTrend indicator.
@@ -408,22 +353,9 @@ class TechnicalIndicators:
             ...     print("Uptrend detected")
         """
         if self.use_pandas_ta:
-            df = pd.DataFrame({
-                'high': high,
-                'low': low,
-                'close': close
-            })
-            result = ta.supertrend(
-                df['high'],
-                df['low'],
-                df['close'],
-                length=period,
-                multiplier=multiplier
-            )
-            return (
-                result[f'SUPERT_{period}_{multiplier}'].values,
-                result[f'SUPERTd_{period}_{multiplier}'].values
-            )
+            df = pd.DataFrame({"high": high, "low": low, "close": close})
+            result = ta.supertrend(df["high"], df["low"], df["close"], length=period, multiplier=multiplier)
+            return (result[f"SUPERT_{period}_{multiplier}"].values, result[f"SUPERTd_{period}_{multiplier}"].values)
         elif self.use_talib:
             # Fallback: Use ATR-based approximation
             atr = self.atr(high, low, close, period)
@@ -441,11 +373,7 @@ class TechnicalIndicators:
     # Batch Processing Helpers (EOD Calculations)
     # ============================================================
 
-    def calculate_all_indicators(
-        self,
-        ohlcv: np.ndarray,
-        indicators: Optional[list[str]] = None
-    ) -> dict[str, np.ndarray]:
+    def calculate_all_indicators(self, ohlcv: np.ndarray, indicators: list[str] | None = None) -> dict[str, np.ndarray]:
         """
         Calculate multiple indicators at once (batch processing).
 
@@ -480,7 +408,7 @@ class TechnicalIndicators:
             >>> store_to_faiss(all_indicators)
         """
         if indicators is None:
-            indicators = ['rsi', 'macd', 'atr', 'adx', 'bollinger']
+            indicators = ["rsi", "macd", "atr", "adx", "bollinger"]
 
         results = {}
         high = ohlcv[:, 1]
@@ -488,29 +416,27 @@ class TechnicalIndicators:
         close = ohlcv[:, 3]
 
         for indicator in indicators:
-            if indicator == 'rsi':
-                results['rsi'] = self.rsi(close)
-            elif indicator == 'macd':
+            if indicator == "rsi":
+                results["rsi"] = self.rsi(close)
+            elif indicator == "macd":
                 macd, signal, hist = self.macd(close)
-                results['macd'] = macd
-                results['macd_signal'] = signal
-                results['macd_hist'] = hist
-            elif indicator == 'atr':
-                results['atr'] = self.atr(high, low, close)
-            elif indicator == 'adx':
-                results['adx'] = self.adx(high, low, close)
-            elif indicator == 'bollinger':
+                results["macd"] = macd
+                results["macd_signal"] = signal
+                results["macd_hist"] = hist
+            elif indicator == "atr":
+                results["atr"] = self.atr(high, low, close)
+            elif indicator == "adx":
+                results["adx"] = self.adx(high, low, close)
+            elif indicator == "bollinger":
                 upper, middle, lower = self.bollinger_bands(close)
-                results['bb_upper'] = upper
-                results['bb_middle'] = middle
-                results['bb_lower'] = lower
+                results["bb_upper"] = upper
+                results["bb_middle"] = middle
+                results["bb_lower"] = lower
 
         return results
 
     def calculate_indicators_for_candles(
-        self,
-        candles: dict[str, np.ndarray],
-        indicators: Optional[list[str]] = None
+        self, candles: dict[str, np.ndarray], indicators: list[str] | None = None
     ) -> dict[str, dict[str, np.ndarray]]:
         """
         Calculate indicators for multiple symbols' candles (EOD batch processing).
@@ -531,7 +457,7 @@ class TechnicalIndicators:
         Example:
             >>> # EOD: Process all symbols' 5-minute candles
             >>> indicators = TechnicalIndicators(mode="batch", prefer="talib")
-            >>> candles = load_daily_candles(date='2025-01-27', interval='5m')
+            >>> candles = load_daily_candles(date="2025-01-27", interval="5m")
             >>> all_indicators = indicators.calculate_indicators_for_candles(candles)
             >>> # Store in Qdrant and FAISS
             >>> for symbol, indicator_data in all_indicators.items():
@@ -542,4 +468,3 @@ class TechnicalIndicators:
         for symbol, ohlcv in candles.items():
             results[symbol] = self.calculate_all_indicators(ohlcv, indicators)
         return results
-
