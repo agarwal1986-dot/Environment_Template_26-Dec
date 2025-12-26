@@ -442,6 +442,24 @@ git merge <your-branch-name>
 git push origin main
 ```
 
+**Check if branches are aligned after merge:**
+
+**Option 2: Compare commit counts (Quick check)**
+```bash
+# See how many commits ahead/behind
+git rev-list --left-right --count main...Env_Elevation_Schema_01
+```
+- Output: `X Y` where X = commits in main not in your branch, Y = commits in your branch not in main
+- If both numbers are 0, branches are perfectly aligned
+
+**Option 4: Quick status check**
+```bash
+# See branch status with tracking info
+git branch -vv
+```
+- Shows all branches with their tracking info and if they're ahead/behind
+- Helps identify which branches need syncing
+
 **Option 3: Ignore it (if you don't want to create PR)**
 - The message is just a suggestion
 - Your code is already pushed and available
